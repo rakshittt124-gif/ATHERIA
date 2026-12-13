@@ -70,7 +70,9 @@ function NotOpen({ info, onRefresh }: { info: SessionInfo['session']; onRefresh:
   const msg =
     info.blockedReason === 'too_early'
       ? 'Your room opens 10 minutes before the session.'
-      : info.blockedReason === 'ended'
+      : info.blockedReason === 'preview'
+        ? 'Live video needs the full app: camera access and peer-to-peer connections are switched off in this preview.'
+        : info.blockedReason === 'ended'
         ? 'This session has ended.'
         : 'This booking is not confirmed, so the room is closed.';
   const h = Math.floor(ms / 3600000);

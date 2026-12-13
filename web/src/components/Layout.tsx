@@ -189,6 +189,26 @@ function Footer() {
   );
 }
 
+function PreviewBadge() {
+  if (!import.meta.env.VITE_PREVIEW) return null;
+  return (
+    <div className="fixed bottom-4 left-4 z-[80] flex items-center gap-2 rounded-full bg-ink/90 text-cream text-[11px] pl-3 pr-1 py-1 shadow-xl backdrop-blur">
+      <span className="size-1.5 rounded-full bg-amber animate-pulse" />
+      Interactive preview · data is simulated in your browser
+      <button
+        className="ml-1 rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-1 cursor-pointer"
+        onClick={async () => {
+          const { resetPreview } = await import('../lib/preview/mockApi');
+          resetPreview();
+          location.reload();
+        }}
+      >
+        Reset
+      </button>
+    </div>
+  );
+}
+
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -224,6 +244,7 @@ export function Layout() {
   return (
     <div className="grain min-h-dvh flex flex-col">
       <ScrollProgress />
+      <PreviewBadge />
       <Nav />
       <AnimatePresence mode="wait">
         <motion.main

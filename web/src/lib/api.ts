@@ -6,6 +6,10 @@ export class ApiError extends Error {
 
 /** Thin fetch wrapper: same-origin cookies, JSON in/out, readable errors. */
 export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  if (import.meta.env.VITE_PREVIEW) {
+    const { mockApi } = await import('./preview/mockApi');
+    return (await mockApi(path, init)) as T;
+  }
   const { json, headers, ...rest } = init;
   const res = await fetch(`/api${path}`, {
     credentials: 'same-origin',

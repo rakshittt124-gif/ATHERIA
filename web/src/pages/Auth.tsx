@@ -80,6 +80,32 @@ export default function Auth() {
             </motion.h1>
           </AnimatePresence>
 
+          {import.meta.env.VITE_PREVIEW && (
+            <div className="mt-6 rounded-2xl bg-sand p-4">
+              <div className="text-xs font-semibold">Preview: sign in as a demo account</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[
+                  ['Client', 'client.demo@aetheria.local'],
+                  ['Therapist', 'arundhati.demo@aetheria.local'],
+                  ['Admin', 'admin.demo@aetheria.local']
+                ].map(([label, email]) => (
+                  <button
+                    key={email}
+                    type="button"
+                    className="rounded-full bg-ink text-cream px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-black"
+                    onClick={async () => {
+                      const r = await post<{ user: User }>('/auth/signin', { email, password: 'aetheria-demo-123' });
+                      qc.setQueryData(['me'], { user: r.user, therapistProfile: null });
+                      await qc.invalidateQueries({ queryKey: ['me'] });
+                      navigate(next, { replace: true });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <form onSubmit={submit} className="mt-8 space-y-4">
             <AnimatePresence initial={false}>
               {mode === 'signup' && (

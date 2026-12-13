@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/jetbrains-mono/400.css';
@@ -22,6 +22,9 @@ const Session = lazy(() => import('./pages/Session'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+// The preview runs inside a sandboxed frame where URL paths can't be used, so it routes in memory.
+const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter;
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -42,7 +45,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <BrowserRouter>
+          <Router>
             <Suspense fallback={<Fallback />}>
               <Routes>
                 <Route element={<Layout />}>
@@ -58,7 +61,7 @@ createRoot(document.getElementById('root')!).render(
                 </Route>
               </Routes>
             </Suspense>
-          </BrowserRouter>
+          </Router>
         </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
