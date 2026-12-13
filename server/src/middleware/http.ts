@@ -37,6 +37,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
   }
+  const status = (err as { status?: number; statusCode?: number })?.status ?? (err as { statusCode?: number })?.statusCode;
+  if (status && status >= 400 && status < 500) {
+    return res.status(status).json({ error: { code: 'client_error', message: status === 404 ? 'Not found.' : 'Bad request.' } });
+  }
   const pgCode = (err as { code?: string })?.code;
   if (pgCode === '23505') {
     return res.status(409).json({ error: { code: 'conflict', message: 'That already exists.' } });

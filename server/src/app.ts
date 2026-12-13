@@ -41,7 +41,8 @@ export function createApp() {
           imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-          mediaSrc: ["'self'", 'blob:']
+          mediaSrc: ["'self'", 'blob:'],
+          upgradeInsecureRequests: isProd ? [] : null
         }
       },
       crossOriginEmbedderPolicy: false
@@ -74,8 +75,9 @@ export function createApp() {
   // Optionally serve the built SPA from the same origin (single-container deploy).
   if (config.WEB_DIST_DIR && fs.existsSync(config.WEB_DIST_DIR)) {
     const dist = path.resolve(config.WEB_DIST_DIR);
+    // Hashed bundles never change, so cache them forever; everything else revalidates.
+    app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     app.use(express.static(dist, { maxAge: isProd ? '1h' : 0, index: false }));
-    app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
     app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
   }
 
