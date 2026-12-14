@@ -43,7 +43,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-[100svh] grid lg:grid-cols-2">
-      <div className="relative hidden lg:flex flex-col justify-end p-14 bg-ink text-cream overflow-hidden">
+      <div className="keep-dark relative hidden lg:flex flex-col justify-end p-14 bg-ink text-cream overflow-hidden">
         <motion.div
           className="absolute -top-40 -left-40 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(230,107,31,.55),transparent_60%)]"
           animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
@@ -92,7 +92,7 @@ export default function Auth() {
                   <button
                     key={email}
                     type="button"
-                    className="rounded-full bg-ink text-cream px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-black"
+                    className="rounded-full bg-ink text-cream px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-ink/85"
                     onClick={async () => {
                       const r = await post<{ user: User }>('/auth/signin', { email, password: 'aetheria-demo-123' });
                       qc.setQueryData(['me'], { user: r.user, therapistProfile: null });
@@ -142,7 +142,7 @@ export default function Auth() {
             )}
             <AnimatePresence>
               {error && (
-                <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }} className="text-sm text-red-700" role="alert">
+                <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }} className="text-sm text-red-700 dark:text-red-400" role="alert">
                   {error}
                 </motion.p>
               )}

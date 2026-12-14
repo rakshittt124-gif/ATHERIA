@@ -39,7 +39,8 @@ function checkoutFor(b: any, payment: { provider: string; order_id: string }, us
 
 const createSchema = z.object({
   slotId: z.string().uuid('Choose a time slot.'),
-  note: z.string().trim().max(1000).optional()
+  note: z.string().trim().max(1000).optional(),
+  sessionMode: z.enum(['online', 'in_person']).default('online')
 });
 
 bookingsRouter.post(
@@ -52,7 +53,7 @@ bookingsRouter.post(
     const created = await tx(async (db) => {
       await expireStaleHolds(db, input.slotId);
       const { rows } = await db.query(
-        `select s.*, t.fee_paise, t.verification_status, t.razorpay_account_id, t.user_id as therapist_user_id
+        `select s.*, t.fee_paise, t.verification_status, t.razorpay_account_id, t.user_id as therapist_user_id, t.session_modes
          from availability_slots s join therapist_profiles t on t.id = s.therapist_id
          where s.id = $1 for update of s`,
         [input.slotId]
@@ -64,17 +65,20 @@ bookingsRouter.post(
         throw conflict('Sessions must be booked at least an hour in advance.');
       }
       if (slot.status !== 'open') throw conflict('Someone just reserved this slot. Please pick another time.');
+      if (!slot.session_modes.includes(input.sessionMode)) {
+        throw badRequest(input.sessionMode === 'in_person' ? 'This therapist only sees people online.' : 'This therapist only sees people in person.');
+      }
 
       const { therapistPayoutPaise, platformFeePaise } = splitAmount(slot.fee_paise, config.PLATFORM_COMMISSION_BPS);
       const heldUntil = new Date(Date.now() + config.SLOT_HOLD_MINUTES * 60 * 1000);
       await db.query(`update availability_slots set status = 'held', held_until = $2 where id = $1`, [slot.id, heldUntil]);
       const { rows: bRows } = await db.query(
         `insert into bookings(reference, client_id, therapist_id, slot_id, starts_at, ends_at, note,
-           amount_paise, therapist_payout_paise, platform_fee_paise, commission_bps)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+           amount_paise, therapist_payout_paise, platform_fee_paise, commission_bps, session_mode)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning *`,
         [
           bookingReference(), user.id, slot.therapist_id, slot.id, slot.starts_at, slot.ends_at, input.note ?? null,
-          slot.fee_paise, therapistPayoutPaise, platformFeePaise, config.PLATFORM_COMMISSION_BPS
+          slot.fee_paise, therapistPayoutPaise, platformFeePaise, config.PLATFORM_COMMISSION_BPS, input.sessionMode
         ]
       );
       return { ...bRows[0], held_until: heldUntil, razorpay_account_id: slot.razorpay_account_id };

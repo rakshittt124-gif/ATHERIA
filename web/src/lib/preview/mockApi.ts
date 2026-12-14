@@ -3,21 +3,29 @@
  * Mirrors the server's routes and rules closely enough to click through every flow.
  */
 import { ApiError } from '../api';
+import { practiceAddress } from '../format';
+import { distanceKm, placeSuggestions, resolvePlace } from '../../../../server/src/lib/places';
 
 type Row = Record<string, any>;
-const KEY = 'aetheria-preview-v1';
+const KEY = 'aetheria-preview-v2';
 const COMMISSION = 1000;
 const now = () => Date.now();
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + now().toString(36));
 const ref = () => 'AE-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
 const THERAPISTS = [
-  ['Dr. Arundhati Sen', 'Clinical Psychologist · Somatic therapy', ['Burnout & Overwhelm', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Bengali'], ['Somatic Experiencing', 'CBT', 'Polyvagal-informed'], 14, 1800, 'I work with people whose bodies are keeping score of years of overwork. Together we slow the nervous system down first, then make room for the harder conversations about pace, boundaries and what rest actually looks like for you.'],
-  ['Dr. Kabir Mehta', 'Psychiatrist & Psychotherapist', ['Anxiety & Overthinking', 'Sleep & Rumination'], ['English', 'Hindi', 'Punjabi'], ['EMDR', 'CBT-I', 'Psychodynamic'], 16, 2200, 'Racing thoughts at 2am, panic that arrives out of nowhere, a mind that will not switch off. I combine an understanding of the biology with practical, evidence-based therapy so you leave each session with something you can use.'],
-  ['Meera Krishnan', 'Relational & Attachment Therapist', ['Relationship Clarity', 'Personal Growth'], ['English', 'Tamil', 'Hindi'], ['Internal Family Systems', 'Gottman Method', 'Emotionally Focused'], 9, 1600, 'Most of what hurts us happens between people, and most of what heals us does too. I help individuals and couples understand their patterns, say the difficult thing kindly, and build relationships that feel safe.'],
-  ['Dr. Rohan Deshmukh', 'Existential & Career Therapist', ['Career Crossroads', 'Burnout & Overwhelm'], ['English', 'Hindi', 'Marathi'], ['Existential', 'ACT', 'Narrative'], 12, 2000, 'For founders, engineers and creatives at a crossroads: the job that looks right on paper but feels wrong, the next step that will not come into focus. We work on purpose, not just productivity.'],
-  ['Ananya Chatterjee', 'Mindfulness-based Psychotherapist', ['Personal Growth', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Bengali'], ['ACT', 'Mindfulness-Based CBT', 'Compassion-Focused'], 10, 1500, 'Steadiness is a skill, not a personality trait. I teach practical tools from acceptance and commitment therapy and contemplative practice so you can meet difficult feelings without being run by them.'],
-  ['Farhan Qureshi', 'Counselling Psychologist · Grief & Transitions', ['Grief & Loss', 'Relationship Clarity'], ['English', 'Hindi', 'Urdu'], ['Grief Counselling', 'Person-Centred', 'Narrative'], 8, 1400, 'Loss rearranges everything: a death, a breakup, a move, a version of yourself you have outgrown. I offer a calm, unhurried space to grieve honestly and find your footing again.']
+  ['Dr. Arundhati Sen', 'Clinical Psychologist · Somatic therapy', ['Burnout & Overwhelm', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Bengali'], ['Somatic Experiencing', 'CBT', 'Polyvagal-informed'], 14, 1800, 'I work with people whose bodies are keeping score of years of overwork. Together we slow the nervous system down first, then make room for the harder conversations about pace, boundaries and what rest actually looks like for you.', ['Salt Lake, Kolkata', '700064', '2nd floor, CF-118, Sector I, Salt Lake', ['online', 'in_person']]],
+  ['Dr. Kabir Mehta', 'Psychiatrist & Psychotherapist', ['Anxiety & Overthinking', 'Sleep & Rumination'], ['English', 'Hindi', 'Punjabi'], ['EMDR', 'CBT-I', 'Psychodynamic'], 16, 2200, 'Racing thoughts at 2am, panic that arrives out of nowhere, a mind that will not switch off. I combine an understanding of the biology with practical, evidence-based therapy so you leave each session with something you can use.', ['Hauz Khas, Delhi', '110016', 'B-14, Hauz Khas Enclave', ['online', 'in_person']]],
+  ['Meera Krishnan', 'Relational & Attachment Therapist', ['Relationship Clarity', 'Personal Growth'], ['English', 'Tamil', 'Hindi'], ['Internal Family Systems', 'Gottman Method', 'Emotionally Focused'], 9, 1600, 'Most of what hurts us happens between people, and most of what heals us does too. I help individuals and couples understand their patterns, say the difficult thing kindly, and build relationships that feel safe.', ['Adyar, Chennai', '600020', '12 Gandhi Nagar 1st Main Road, Adyar', ['online', 'in_person']]],
+  ['Dr. Rohan Deshmukh', 'Existential & Career Therapist', ['Career Crossroads', 'Burnout & Overwhelm'], ['English', 'Hindi', 'Marathi'], ['Existential', 'ACT', 'Narrative'], 12, 2000, 'For founders, engineers and creatives at a crossroads: the job that looks right on paper but feels wrong, the next step that will not come into focus. We work on purpose, not just productivity.', ['Koregaon Park, Pune', '411001', 'Lane 6, North Main Road, Koregaon Park', ['online', 'in_person']]],
+  ['Ananya Chatterjee', 'Mindfulness-based Psychotherapist', ['Personal Growth', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Bengali'], ['ACT', 'Mindfulness-Based CBT', 'Compassion-Focused'], 10, 1500, 'Steadiness is a skill, not a personality trait. I teach practical tools from acceptance and commitment therapy and contemplative practice so you can meet difficult feelings without being run by them.', ['Indiranagar, Bengaluru', '560038', '100 Feet Road, HAL 2nd Stage, Indiranagar', ['online', 'in_person']]],
+  ['Farhan Qureshi', 'Counselling Psychologist · Grief & Transitions', ['Grief & Loss', 'Relationship Clarity'], ['English', 'Hindi', 'Urdu'], ['Grief Counselling', 'Person-Centred', 'Narrative'], 8, 1400, 'Loss rearranges everything: a death, a breakup, a move, a version of yourself you have outgrown. I offer a calm, unhurried space to grieve honestly and find your footing again.', ['Banjara Hills, Hyderabad', '500034', '', ['online']]],
+  ['Ishita Kapoor', 'Counselling Psychologist · Young adults', ['Anxiety & Overthinking', 'Relationship Clarity'], ['English', 'Hindi'], ['CBT', 'Schema Therapy', 'Person-Centred'], 7, 2500, 'Your twenties and thirties can feel like everyone else got the manual. I work with young adults on anxiety, self-worth and relationships, in a room that feels more like a conversation than a clinic.', ['Bandra West, Mumbai', '400050', '3rd floor, Hill Road, Bandra West', ['online', 'in_person']]],
+  ['Vikram Rao', "Psychotherapist · Men's mental health", ['Burnout & Overwhelm', 'Career Crossroads'], ['English', 'Kannada', 'Telugu'], ['ACT', 'Solution-Focused', 'Psychodynamic'], 11, 1900, 'Many of the men I see were taught to fix things, not feel them. We make space for both: practical tools for stress and work, and room for the things that are harder to say out loud.', ['Koramangala, Bengaluru', '560034', '5th Block, 80 Feet Road, Koramangala', ['online', 'in_person']]],
+  ['Sana Sheikh', 'Trauma-informed Therapist', ['Grief & Loss', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Urdu', 'Marathi'], ['EMDR', 'Somatic Experiencing', 'Narrative'], 9, 1700, 'Trauma is not what happened to you, it is what keeps happening inside you afterwards. I go at your pace, with your nervous system leading, and never push you into a story before you are ready.', ['Powai, Mumbai', '400076', '', ['online']]],
+  ['Dr. Aditya Nair', 'Clinical Psychologist · Sleep & mood', ['Sleep & Rumination', 'Personal Growth'], ['English', 'Malayalam', 'Tamil'], ['CBT-I', 'Behavioural Activation', 'Mindfulness-Based CBT'], 13, 1600, 'When sleep goes, everything gets harder. I use structured, evidence-based programmes for insomnia and low mood, and we track what is actually changing week by week.', ['Kakkanad, Kochi', '682030', 'Infopark Road, Kakkanad', ['online', 'in_person']]],
+  ['Priya Malhotra', 'Couples & Family Therapist', ['Relationship Clarity', 'Grief & Loss'], ['English', 'Hindi', 'Punjabi'], ['Gottman Method', 'Emotionally Focused', 'Family Systems'], 15, 3000, 'Couples and families come to me when the same argument keeps happening in different clothes. We slow it down, find what each person is really asking for, and practise new ways to respond.', ['DLF Phase 1, Gurugram', '122002', 'C-Block Market, DLF Phase 1', ['in_person']]],
+  ['Tanvi Joshi', 'Counselling Psychologist · Students & early careers', ['Career Crossroads', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Gujarati'], ['CBT', 'ACT', 'Career Counselling'], 6, 1200, 'Exams, first jobs, family expectations, comparing yourself to everyone online. I help students and early-career professionals make decisions from steadiness instead of panic.', ['Lajpat Nagar, Delhi', '110024', 'Ring Road, Lajpat Nagar IV', ['online', 'in_person']]]
 ] as const;
 
 function seed() {
@@ -29,14 +37,16 @@ function seed() {
   };
   const client = user('client.demo@aetheria.local', 'Aarav Demo', 'client', { wellnessGoal: 'Sleep better and worry less' });
   user('admin.demo@aetheria.local', 'Demo Admin', 'admin');
-  THERAPISTS.forEach(([name, title, focus, langs, appr, years, fee, bio], i) => {
+  THERAPISTS.forEach(([name, title, focus, langs, appr, years, fee, bio, [place, pin, address, modes]], i) => {
+    const at = resolvePlace(pin)!;
     const email = name.toLowerCase().replace(/^dr\.\s*/, '').split(' ')[0] + '.demo@aetheria.local';
     const u = user(email, name, 'therapist');
     const t = {
       id: uid(), userId: u.id, slug: name.toLowerCase().replace(/^dr\.\s*/, '').replace(/[^a-z]+/g, '-'), displayName: name, title, bio,
       focusAreas: [...focus], languages: [...langs], approaches: [...appr], experienceYears: years, feePaise: fee * 100, sessionMinutes: 50,
       licenseBody: 'Demo profile', licenseNumber: `DEMO-${String(i + 1).padStart(4, '0')}`, photoUrl: null, razorpayAccountId: null,
-      verificationStatus: 'verified', verificationNote: null, createdAt: new Date().toISOString()
+      verificationStatus: 'verified', verificationNote: null, createdAt: new Date().toISOString(),
+      city: at.city, locality: place.split(',')[0], pincode: pin, clinicAddress: address || null, latitude: at.lat, longitude: at.lng, sessionModes: [...modes]
     };
     db.therapists.push(t);
     const day0 = new Date();
@@ -55,7 +65,8 @@ function seed() {
   db.therapists.push({
     id: uid(), userId: pu.id, slug: 'nisha-varma', displayName: 'Nisha Varma', title: 'Counselling Psychologist', bio: 'Trauma-informed counselling for young adults.',
     focusAreas: ['Anxiety & Overthinking'], languages: ['English', 'Hindi'], approaches: ['CBT', 'Trauma-informed'], experienceYears: 6, feePaise: 120000, sessionMinutes: 50,
-    licenseBody: 'Rehabilitation Council of India', licenseNumber: 'DEMO-PENDING', photoUrl: null, razorpayAccountId: null, verificationStatus: 'pending', verificationNote: null, createdAt: new Date().toISOString()
+    licenseBody: 'Rehabilitation Council of India', licenseNumber: 'DEMO-PENDING', photoUrl: null, razorpayAccountId: null, verificationStatus: 'pending', verificationNote: null, createdAt: new Date().toISOString(),
+    city: 'Jaipur', locality: 'C-Scheme', pincode: '302001', clinicAddress: null, latitude: 26.911, longitude: 75.798, sessionModes: ['online']
   });
   // Some history so dashboards and charts have something to show.
   db.therapists.slice(0, 5).forEach((t: Row, i: number) => {
@@ -78,7 +89,7 @@ function mkBooking(client: Row, t: Row, slot: Row, status: string): Row {
   return {
     id: uid(), reference: ref(), status, clientId: client.id, therapistId: t.id, slotId: slot.id, startsAt: slot.startsAt, endsAt: slot.endsAt,
     note: null, amountPaise: t.feePaise, therapistPayoutPaise: t.feePaise - fee, platformFeePaise: fee, commissionBps: COMMISSION,
-    createdAt: new Date().toISOString(), cancelledAt: null, cancelReason: null, paymentStatus: status === 'pending_payment' ? 'created' : 'captured', heldUntil: null
+    sessionMode: 'online', createdAt: new Date().toISOString(), cancelledAt: null, cancelReason: null, paymentStatus: status === 'pending_payment' ? 'created' : 'captured', heldUntil: null
   };
 }
 
@@ -120,7 +131,10 @@ const stats = (t: Row) => {
     ...t, verified: t.verificationStatus === 'verified',
     rating: r.length ? r.reduce((a: number, x: Row) => a + x.rating, 0) / r.length : null, reviewCount: r.length,
     sessionsCompleted: db.bookings.filter((b: Row) => b.therapistId === t.id && b.status === 'completed').length,
-    nextAvailableAt: next?.startsAt ?? null
+    nextAvailableAt: next?.startsAt ?? null,
+    sessionModes: t.sessionModes ?? ['online'], city: t.city ?? null, locality: t.locality ?? null, pincode: t.pincode ?? null,
+    clinicAddress: t.sessionModes?.includes('in_person') ? t.clinicAddress : null, hasCoordinates: t.latitude != null, distanceKm: null as number | null,
+    coords: t.latitude != null ? { lat: Math.round(t.latitude * 100) / 100, lng: Math.round(t.longitude * 100) / 100 } : null
   };
 };
 const expire = () => {
@@ -140,7 +154,8 @@ const outBooking = (b: Row) => {
     ...b, client: { id: c.id, fullName: c.fullName },
     therapist: { id: t.id, displayName: t.displayName, slug: t.slug, photoUrl: t.photoUrl, title: t.title },
     payment: { status: b.paymentStatus, provider: 'mock', paymentId: b.paymentStatus === 'created' ? null : 'pay_preview' },
-    reviewed: !!rv, reviewRating: rv?.rating ?? null
+    reviewed: !!rv, reviewRating: rv?.rating ?? null,
+    clinicAddress: b.sessionMode === 'in_person' && t.clinicAddress ? practiceAddress(t) : null
   };
 };
 const loadBooking = (id: string) => {
@@ -158,10 +173,11 @@ const checkout = (b: Row, u: Row) => ({ provider: 'mock', orderId: 'order_previe
 const audit = (action: string, entity: string, entityId: string) => db.audit.unshift({ id: db.audit.length + 1, action, entity, entityId, actor: me()?.fullName ?? 'system', createdAt: new Date().toISOString() });
 
 type Handler = (p: Record<string, string>, body: Row, q: URLSearchParams) => unknown;
+const PLACES = placeSuggestions();
 const routes: [string, string, Handler][] = [
   ['GET', '/meta', () => {
     const v = db.therapists.filter((t: Row) => t.verificationStatus === 'verified');
-    return { focusAreas: [...new Set(v.flatMap((t: Row) => t.focusAreas))].sort(), languages: [...new Set(v.flatMap((t: Row) => t.languages))].sort(), therapistCount: v.length, commissionBps: COMMISSION, paymentsMode: 'mock', cancellationWindowHours: 24, slotHoldMinutes: 10 };
+    return { focusAreas: [...new Set(v.flatMap((t: Row) => t.focusAreas))].sort(), languages: [...new Set(v.flatMap((t: Row) => t.languages))].sort(), therapistCount: v.length, cities: Object.entries(v.reduce((m: Row, t: Row) => ((m[t.city] = (m[t.city] ?? 0) + 1), m), {})).map(([city, count]) => ({ city, count })).sort((a: Row, b: Row) => b.count - a.count || a.city.localeCompare(b.city)), places: PLACES, commissionBps: COMMISSION, paymentsMode: 'mock', cancellationWindowHours: 24, slotHoldMinutes: 10 };
   }],
   ['GET', '/auth/me', () => {
     const u = me();
@@ -200,11 +216,21 @@ const routes: [string, string, Handler][] = [
     if (lang) list = list.filter((t: Row) => t.languages.includes(lang));
     if (max) list = list.filter((t: Row) => t.feePaise <= max);
     if (s) list = list.filter((t: Row) => [t.displayName, t.title, t.bio, ...t.focusAreas, ...t.approaches].join(' ').toLowerCase().includes(s));
-    const sort = q.get('sort') ?? 'soonest';
+    const mode = q.get('mode');
+    if (mode) list = list.filter((t: Row) => t.sessionModes.includes(mode));
+    const near = q.get('near'), lat = q.get('lat'), lng = q.get('lng'), radius = Number(q.get('radiusKm') || 0);
+    const origin = lat && lng ? { label: 'Your location', city: '', lat: Number(lat), lng: Number(lng), precision: 'device' } : near ? resolvePlace(near) : null;
+    if (near && !origin) throw new ApiError(404, `We couldn't find "${near}". Try a city, an area like "Koramangala", or a 6-digit PIN code.`, 'place_not_found');
+    if (origin) {
+      list = list.filter((t: Row) => t.latitude != null);
+      list.forEach((t: Row) => (t.distanceKm = Math.round(distanceKm(origin, { lat: t.latitude, lng: t.longitude }) * 10) / 10));
+      if (radius) list = list.filter((t: Row) => t.distanceKm <= radius);
+    }
+    const sort = q.get('sort') ?? (origin ? 'distance' : 'soonest');
     list.sort((a: Row, b: Row) =>
-      sort === 'fee_asc' ? a.feePaise - b.feePaise : sort === 'fee_desc' ? b.feePaise - a.feePaise : sort === 'experience' ? b.experienceYears - a.experienceYears : (a.nextAvailableAt ?? 'z').localeCompare(b.nextAvailableAt ?? 'z')
+      sort === 'distance' && origin ? a.distanceKm - b.distanceKm : sort === 'fee_asc' ? a.feePaise - b.feePaise : sort === 'fee_desc' ? b.feePaise - a.feePaise : sort === 'experience' ? b.experienceYears - a.experienceYears : (a.nextAvailableAt ?? 'z').localeCompare(b.nextAvailableAt ?? 'z')
     );
-    return { therapists: list };
+    return { therapists: list.map(({ latitude: _a, longitude: _b, hasCoordinates: _c, ...t }: Row) => t), origin };
   }],
   ['GET', '/therapists/:slug', (p) => {
     const t = db.therapists.find((x: Row) => x.slug === p.slug && x.verificationStatus === 'verified');
@@ -222,10 +248,13 @@ const routes: [string, string, Handler][] = [
     const s = db.slots.find((x: Row) => x.id === body.slotId);
     if (!s || !slotOpen(s)) fail(409, 'Someone just reserved this slot. Please pick another time.');
     const t = db.therapists.find((x: Row) => x.id === s.therapistId);
+    const sessionMode = body.sessionMode === 'in_person' ? 'in_person' : 'online';
+    if (!t.sessionModes.includes(sessionMode)) fail(400, sessionMode === 'in_person' ? 'This therapist only sees people online.' : 'This therapist only sees people in person.');
     s.status = 'held';
     s.heldUntil = new Date(now() + 10 * 60e3).toISOString();
     const b = mkBooking(u, t, s, 'pending_payment');
     b.note = body.note ?? null;
+    b.sessionMode = sessionMode;
     b.heldUntil = s.heldUntil;
     db.bookings.push(b);
     audit('booking.created', 'booking', b.id);
@@ -284,7 +313,7 @@ const routes: [string, string, Handler][] = [
     const { b, u, t, isClient } = loadBooking(p.id);
     const opensAt = new Date(new Date(b.startsAt).getTime() - 10 * 60e3);
     const closesAt = new Date(new Date(b.endsAt).getTime() + 30 * 60e3);
-    const reason = !['confirmed', 'completed'].includes(b.status) ? 'not_confirmed' : now() < opensAt.getTime() ? 'too_early' : now() > closesAt.getTime() ? 'ended' : 'preview';
+    const reason = !['confirmed', 'completed'].includes(b.status) ? 'not_confirmed' : b.sessionMode === 'in_person' ? 'in_person' : now() < opensAt.getTime() ? 'too_early' : now() > closesAt.getTime() ? 'ended' : 'preview';
     return {
       session: { bookingId: b.id, reference: b.reference, status: b.status, startsAt: b.startsAt, endsAt: b.endsAt, opensAt, closesAt, role: isClient ? 'client' : 'therapist', canJoin: false, blockedReason: reason, counterpart: isClient ? t.displayName : db.users.find((x: Row) => x.id === b.clientId).fullName, iceServers: [] },
       notes: { body: db.notes[`${b.id}:${u.id}`] ?? '', updatedAt: null }
@@ -299,7 +328,15 @@ const routes: [string, string, Handler][] = [
   ['PUT', '/therapist/profile', (_p, body) => {
     const t = myTherapist();
     const credChanged = t.licenseBody !== body.licenseBody || t.licenseNumber !== body.licenseNumber;
-    Object.assign(t, body, { photoUrl: body.photoUrl || null, razorpayAccountId: body.razorpayAccountId || null });
+    const modes = body.sessionModes ?? t.sessionModes ?? ['online'];
+    const tries = [body.pincode, body.locality && body.city ? `${body.locality}, ${body.city}` : '', body.locality, body.city].filter(Boolean);
+    const cityAt = body.city ? resolvePlace(body.city) : null;
+    const at = tries.map((x: string) => resolvePlace(x)).find((p) => p && (!cityAt || p.city === cityAt.city)) ?? null;
+    if (body.pincode && !/^[1-9][0-9]{5}$/.test(body.pincode)) fail(400, 'PIN codes have 6 digits.');
+    if (modes.includes('in_person') && !body.clinicAddress) fail(400, 'Add your clinic address to offer in-person sessions.');
+    if (modes.includes('in_person') && !at) fail(400, 'We could not place that city, area or PIN code on the map. Check the spelling or try your PIN code.');
+    Object.assign(t, body, { photoUrl: body.photoUrl || null, razorpayAccountId: body.razorpayAccountId || null, sessionModes: modes,
+      city: body.city || at?.city || null, locality: body.locality || null, pincode: body.pincode || null, clinicAddress: body.clinicAddress || null, latitude: at?.lat ?? null, longitude: at?.lng ?? null });
     if (credChanged && t.verificationStatus === 'verified') t.verificationStatus = 'pending';
     if (t.verificationStatus === 'rejected') t.verificationStatus = 'pending';
     return { profile: stats(t) };

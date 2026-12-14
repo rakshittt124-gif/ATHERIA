@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ah } from '../middleware/http.js';
 import { query } from '../db/pool.js';
-import { notFound } from '../lib/errors.js';
+import { HttpError, notFound } from '../lib/errors.js';
+import { resolvePlace, type Place } from '../lib/places.js';
 import { slot, therapistPublic } from '../lib/serialize.js';
 
 export const therapistsRouter = Router();
@@ -21,8 +22,31 @@ const listSchema = z.object({
   language: z.string().trim().max(40).optional(),
   q: z.string().trim().max(80).optional(),
   maxFeePaise: z.coerce.number().int().positive().optional(),
-  sort: z.enum(['soonest', 'fee_asc', 'fee_desc', 'experience']).default('soonest')
+  /** A city, area or 6-digit PIN code typed by the person. */
+  near: z.string().trim().max(80).optional(),
+  /** Or the device's own coordinates ("use my location"). */
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  radiusKm: z.coerce.number().int().min(1).max(2000).optional(),
+  mode: z.enum(['online', 'in_person']).optional(),
+  sort: z.enum(['soonest', 'distance', 'fee_asc', 'fee_desc', 'experience']).optional()
 });
+
+/** Turn the request's location into coordinates. Device coordinates win over typed text. */
+export function geocode(f: { near?: string; lat?: number; lng?: number }): Place | null {
+  if (f.lat != null && f.lng != null) return { label: 'Your location', city: '', lat: f.lat, lng: f.lng, precision: 'device' };
+  if (!f.near) return null;
+  const place = resolvePlace(f.near);
+  if (!place) {
+    throw new HttpError(404, `We couldn't find "${f.near}". Try a city, an area like "Koramangala", or a 6-digit PIN code.`, 'place_not_found');
+  }
+  return place;
+}
+
+/** Haversine distance in km from ($lat, $lng) to the therapist's practice, in SQL. */
+const distanceSql = (latP: string, lngP: string) => `(2 * 6371 * asin(least(1, sqrt(
+  power(sin(radians(t.latitude - ${latP}) / 2), 2) +
+  cos(radians(${latP})) * cos(radians(t.latitude)) * power(sin(radians(t.longitude - ${lngP}) / 2), 2)))))`;
 
 therapistsRouter.get(
   '/',
@@ -48,18 +72,39 @@ therapistsRouter.get(
       params.push(f.maxFeePaise);
       where.push(`t.fee_paise <= $${params.length}`);
     }
+    if (f.mode) {
+      params.push(f.mode);
+      where.push(`$${params.length} = any(t.session_modes)`);
+    }
+    const origin = geocode(f);
+    let distance = 'null::float8';
+    if (origin) {
+      params.push(origin.lat, origin.lng);
+      distance = distanceSql(`$${params.length - 1}`, `$${params.length}`);
+      where.push('t.latitude is not null');
+      if (f.radiusKm) {
+        params.push(f.radiusKm);
+        where.push(`${distance} <= $${params.length}`);
+      }
+    }
+    const sort = f.sort ?? (origin ? 'distance' : 'soonest');
     const order = {
       soonest: 'next_available_at asc nulls last, t.display_name',
+      distance: origin ? 'distance_km asc, t.display_name' : 'next_available_at asc nulls last, t.display_name',
       fee_asc: 't.fee_paise asc',
       fee_desc: 't.fee_paise desc',
       experience: 't.experience_years desc'
-    }[f.sort];
+    }[sort];
     const { rows } = await query(
-      `select * from (select t.*, ${THERAPIST_STATS} from therapist_profiles t where ${where.join(' and ')}) x
+      `select * from (select t.*, ${distance} as distance_km, ${THERAPIST_STATS}
+         from therapist_profiles t where ${where.join(' and ')}) x
        order by ${order.replace(/t\./g, 'x.')}`,
       params
     );
-    res.json({ therapists: rows.map(therapistPublic) });
+    res.json({
+      therapists: rows.map(therapistPublic),
+      origin: origin ? { label: origin.label, city: origin.city, lat: origin.lat, lng: origin.lng, precision: origin.precision } : null
+    });
   })
 );
 

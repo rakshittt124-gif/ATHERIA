@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, BadgeCheck, CalendarX, Clock, Globe, GraduationCap, Lock, Star } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, CalendarX, Clock, Globe, Globe2, GraduationCap, Lock, MapPin, Navigation, Star, Video } from 'lucide-react';
 import { api, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useMeta } from '../lib/meta';
-import type { Booking, Checkout, Slot, Therapist } from '../lib/types';
-import { dayKey, fmtTime, inr, relativeDay, timezoneLabel } from '../lib/format';
+import type { Booking, Checkout, SessionMode, Slot, Therapist } from '../lib/types';
+import { dayKey, fmtTime, inr, practiceAddress, relativeDay, timezoneLabel } from '../lib/format';
 import { Button, Eyebrow, Field, Photo, Spinner, Textarea, cx } from '../components/ui';
 import { Reveal } from '../components/motion';
 
@@ -38,12 +38,15 @@ export default function TherapistProfile() {
   const [day, setDay] = useState<string | null>(null);
   const [slotId, setSlotId] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [modeChoice, setMode] = useState<SessionMode | null>(null);
+  const modes = data?.therapist.sessionModes ?? ['online'];
+  const sessionMode: SessionMode = modeChoice && modes.includes(modeChoice) ? modeChoice : modes[0];
   const activeDay = day ?? days[0]?.[0] ?? null;
   const daySlots = days.find(([k]) => k === activeDay)?.[1] ?? [];
   const chosen = data?.slots.find((s) => s.id === slotId);
 
   const book = useMutation({
-    mutationFn: () => post<{ booking: Booking; checkout: Checkout }>('/bookings', { slotId, note: note || undefined }),
+    mutationFn: () => post<{ booking: Booking; checkout: Checkout }>('/bookings', { slotId, note: note || undefined, sessionMode }),
     onSuccess: (r) => navigate(`/checkout/${r.booking.id}`, { state: r }),
     onError: () => {
       setSlotId(null);
@@ -85,7 +88,7 @@ export default function TherapistProfile() {
               <Photo src={t.photoUrl} name={t.displayName} alt={t.displayName} className="size-full" />
             </motion.div>
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
                 <BadgeCheck className="size-4" /> Verified by Aetheria
               </div>
               <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-4xl sm:text-5xl font-medium tracking-[-0.04em]">
@@ -104,6 +107,11 @@ export default function TherapistProfile() {
                 <span className="flex items-center gap-1.5">
                   <Globe className="size-4 text-ink-soft" /> {t.languages.join(', ')}
                 </span>
+                {(t.locality || t.city) && (
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="size-4 text-amber" /> {[t.locality, t.city].filter(Boolean).join(', ')}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -116,8 +124,45 @@ export default function TherapistProfile() {
             <InfoBlock title="Focus areas" items={t.focusAreas} />
             <InfoBlock title="Approaches" items={t.approaches} />
           </Reveal>
+          <Reveal className="mt-4" delay={0.08}>
+            <div className="rounded-3xl bg-surface/60 border border-ink/8 p-5 text-sm">
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft">Where you'll meet</div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {t.sessionModes.includes('in_person') && (
+                  <div className="flex gap-3">
+                    <span className="size-9 shrink-0 grid place-items-center rounded-2xl bg-amber/12 text-amber-deep">
+                      <MapPin className="size-4" />
+                    </span>
+                    <div>
+                      <div className="font-semibold">In person</div>
+                      <div className="text-ink-soft">{practiceAddress(t)}</div>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(practiceAddress(t))}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-deep hover:underline"
+                      >
+                        <Navigation className="size-3" /> Directions
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {t.sessionModes.includes('online') && (
+                  <div className="flex gap-3">
+                    <span className="size-9 shrink-0 grid place-items-center rounded-2xl bg-sage/15 text-sage">
+                      <Globe2 className="size-4" />
+                    </span>
+                    <div>
+                      <div className="font-semibold">Online</div>
+                      <div className="text-ink-soft">Encrypted video from anywhere in India.</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </Reveal>
           <Reveal className="mt-4" delay={0.1}>
-            <div className="rounded-3xl bg-white/60 border border-ink/8 p-5 text-sm">
+            <div className="rounded-3xl bg-surface/60 border border-ink/8 p-5 text-sm">
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft">Registration</div>
               <div className="mt-2 font-semibold">
                 {t.licenseBody || '—'} {t.licenseNumber && <span className="font-mono font-normal text-ink-soft">· {t.licenseNumber}</span>}
@@ -130,7 +175,7 @@ export default function TherapistProfile() {
               <Eyebrow>What clients say</Eyebrow>
               <div className="mt-5 grid sm:grid-cols-2 gap-4">
                 {data.reviews.map((r, i) => (
-                  <div key={i} className="rounded-3xl bg-white/60 border border-ink/8 p-5">
+                  <div key={i} className="rounded-3xl bg-surface/60 border border-ink/8 p-5">
                     <div className="flex gap-0.5">
                       {Array.from({ length: 5 }, (_, s) => (
                         <Star key={s} className={cx('size-3.5', s < r.rating ? 'fill-amber text-amber' : 'text-ink/20')} />
@@ -150,14 +195,43 @@ export default function TherapistProfile() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="min-w-0 lg:sticky lg:top-24 rounded-[32px] bg-white/75 backdrop-blur-xl border border-ink/10 p-6 sm:p-7 shadow-[0_30px_80px_-40px_rgba(39,38,36,.45)]"
+          className="min-w-0 lg:sticky lg:top-24 rounded-[32px] bg-surface/75 backdrop-blur-xl border border-ink/10 p-6 sm:p-7 shadow-[0_30px_80px_-40px_rgba(39,38,36,.45)]"
         >
           <div className="flex items-baseline justify-between">
             <div className="text-3xl font-semibold tracking-tight">{inr(t.feePaise)}</div>
             <div className="text-sm text-ink-soft flex items-center gap-1">
-              <Clock className="size-3.5" /> {t.sessionMinutes} min · video
+              <Clock className="size-3.5" /> {t.sessionMinutes} min · {sessionMode === 'in_person' ? 'in person' : 'video'}
             </div>
           </div>
+          {modes.length > 1 && (
+            <div className="mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-ink/5 p-1" role="radiogroup" aria-label="How would you like to meet?">
+              {(['in_person', 'online'] as const).map((m) => (
+                <button
+                  key={m}
+                  role="radio"
+                  aria-checked={sessionMode === m}
+                  onClick={() => setMode(m)}
+                  className={cx('focus-ring relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold cursor-pointer', sessionMode === m ? 'text-cream' : 'text-ink-soft hover:text-ink')}
+                >
+                  {sessionMode === m && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-xl bg-ink" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                  {m === 'in_person' ? <MapPin className="relative size-4" /> : <Video className="relative size-4" />}
+                  <span className="relative">{m === 'in_person' ? 'In person' : 'Video'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <AnimatePresence initial={false}>
+            {sessionMode === 'in_person' && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="mt-3 flex gap-2 rounded-2xl bg-amber/10 p-3 text-xs">
+                  <MapPin className="size-4 shrink-0 text-amber-deep" />
+                  <span>
+                    At their practice: <strong>{practiceAddress(t)}</strong>
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <div className="mt-6 text-xs font-semibold flex justify-between">
             <span>Choose a time</span>
             <span className="text-ink-soft font-normal">Times in {timezoneLabel()}</span>
@@ -223,7 +297,7 @@ export default function TherapistProfile() {
             )}
           </AnimatePresence>
 
-          {book.error && <p className="mt-4 text-sm text-red-700">{(book.error as Error).message}</p>}
+          {book.error && <p className="mt-4 text-sm text-red-700 dark:text-red-400">{(book.error as Error).message}</p>}
           {user?.role === 'therapist' || user?.role === 'admin' ? (
             <p className="mt-6 text-sm text-ink-soft">Booking is available from a client account.</p>
           ) : (
@@ -245,7 +319,7 @@ export default function TherapistProfile() {
 
 function InfoBlock({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="rounded-3xl bg-white/60 border border-ink/8 p-5">
+    <div className="rounded-3xl bg-surface/60 border border-ink/8 p-5">
       <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft">{title}</div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {items.length ? (

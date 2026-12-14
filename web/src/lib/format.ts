@@ -50,3 +50,14 @@ export const statusLabel: Record<string, string> = {
   cancelled: 'Cancelled',
   expired: 'Expired'
 };
+
+/** Kilometres; locations are area centres, so anything closer reads as "under 1 km". */
+export const fmtDistance = (km: number) => (km < 1 ? 'under 1 km' : km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);
+
+/** "3rd floor, Hill Road, Bandra West, Mumbai 400050": skips parts the street address already contains. */
+export function practiceAddress(t: { clinicAddress: string | null; locality: string | null; city: string | null; pincode: string | null }) {
+  const street = t.clinicAddress ?? '';
+  const has = (x: string) => street.toLowerCase().includes(x.toLowerCase());
+  const area = [t.locality, t.city].filter((x): x is string => !!x && !has(x));
+  return [street, ...area].filter(Boolean).join(', ') + (t.pincode && !has(t.pincode) ? ` ${t.pincode}` : '');
+}

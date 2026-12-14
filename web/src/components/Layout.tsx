@@ -2,7 +2,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutlet } from 'react-router';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import Lenis from 'lenis';
-import { Menu, X, LifeBuoy, LayoutDashboard } from 'lucide-react';
+import { Menu, X, LifeBuoy, LayoutDashboard, Sun, Moon } from 'lucide-react';
+import { setTheme, useTheme } from '../lib/theme';
 import { useAuth } from '../lib/auth';
 import { CloverMark, Spinner, cx } from './ui';
 
@@ -95,9 +96,10 @@ function Nav() {
             </NavLink>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
           {user ? (
-            <Link to="/dashboard" className="focus-ring hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold bg-ink text-cream hover:bg-black transition">
+            <Link to="/dashboard" className="focus-ring hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold bg-ink text-cream hover:bg-ink/85 transition">
               <LayoutDashboard className="size-4" /> {user.role === 'admin' ? 'Console' : 'My space'}
             </Link>
           ) : (
@@ -105,8 +107,9 @@ function Nav() {
               <Link to="/auth?mode=signin" className="hidden sm:inline-flex h-10 px-4 items-center text-sm font-semibold text-ink-soft hover:text-ink">
                 Sign in
               </Link>
-              <Link to="/therapists" className="focus-ring inline-flex h-10 px-5 items-center rounded-full text-sm font-semibold bg-ink text-cream hover:bg-black transition">
-                Book a session
+              <Link to="/therapists" className="focus-ring inline-flex h-10 px-5 items-center rounded-full text-sm font-semibold bg-ink text-cream hover:bg-ink/85 transition">
+                <span className="sm:hidden">Book</span>
+                <span className="hidden sm:inline">Book a session</span>
               </Link>
             </>
           )}
@@ -162,7 +165,7 @@ function Footer() {
             <CloverMark className="size-6 text-amber" />
             <span className="text-lg font-semibold">aetheria</span>
           </div>
-          <p className="text-sm text-ink-soft max-w-xs">Private, verified 1:1 therapy over encrypted video. You pay exactly the fee your therapist sets.</p>
+          <p className="text-sm text-ink-soft max-w-xs">Private, verified 1:1 therapy, in person or over encrypted video. You pay exactly the fee your therapist sets.</p>
           <CrisisNote />
         </div>
         {[
@@ -192,7 +195,7 @@ function Footer() {
 function PreviewBadge() {
   if (!import.meta.env.VITE_PREVIEW) return null;
   return (
-    <div className="fixed bottom-4 left-4 z-[80] flex items-center gap-2 rounded-full bg-ink/90 text-cream text-[11px] pl-3 pr-1 py-1 shadow-xl backdrop-blur">
+    <div className="fixed bottom-4 left-4 z-[80] flex items-center gap-2 keep-dark panel-lift rounded-full bg-ink/90 text-cream text-[11px] pl-3 pr-1 py-1 shadow-xl backdrop-blur">
       <span className="size-1.5 rounded-full bg-amber animate-pulse" />
       Interactive preview · data is simulated in your browser
       <button
@@ -260,5 +263,32 @@ export function Layout() {
       </AnimatePresence>
       <Footer />
     </div>
+  );
+}
+
+export function ThemeToggle() {
+  const theme = useTheme();
+  const dark = theme === 'dark';
+  return (
+    <button
+      type="button"
+      onClick={(e) => setTheme(dark ? 'light' : 'dark', { x: e.clientX, y: e.clientY })}
+      className="focus-ring relative size-10 grid place-items-center rounded-full hover:bg-ink/6 cursor-pointer overflow-hidden"
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={dark ? 'Light theme' : 'Dark theme'}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={theme}
+          initial={{ y: dark ? 18 : -18, rotate: -90, opacity: 0 }}
+          animate={{ y: 0, rotate: 0, opacity: 1 }}
+          exit={{ y: dark ? -18 : 18, rotate: 90, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+          className="grid place-items-center"
+        >
+          {dark ? <Moon className="size-[18px] text-amber" /> : <Sun className="size-[18px]" />}
+        </motion.span>
+      </AnimatePresence>
+    </button>
   );
 }

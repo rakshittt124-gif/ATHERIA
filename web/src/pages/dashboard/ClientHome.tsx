@@ -52,7 +52,7 @@ export default function ClientHome() {
       </div>
       <aside className="space-y-4">
         {user?.wellnessGoal && (
-          <div className="rounded-3xl bg-ink text-cream p-6">
+          <div className="keep-dark panel-lift rounded-3xl bg-ink text-cream p-6">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber">Why you started</div>
             <p className="mt-3 text-lg leading-snug">“{user.wellnessGoal}”</p>
           </div>

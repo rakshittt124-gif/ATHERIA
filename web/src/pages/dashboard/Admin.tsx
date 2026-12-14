@@ -45,13 +45,13 @@ export function AdminOverview() {
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {tiles.map((t, i) => (
-          <motion.div key={t.label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className={cx('rounded-3xl p-5', t.dark ? 'bg-ink text-cream' : 'bg-white/60 border', t.alert ? 'border-amber' : 'border-ink/8')}>
+          <motion.div key={t.label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className={cx('rounded-3xl p-5', t.dark ? 'keep-dark panel-lift bg-ink text-cream' : 'bg-surface/60 border', t.alert ? 'border-amber' : 'border-ink/8')}>
             <div className={cx('text-xs', t.dark ? 'text-cream/60' : 'text-ink-soft')}>{t.label}</div>
             <div className="mt-3 text-2xl font-semibold tracking-tight">{t.value}</div>
           </motion.div>
         ))}
       </div>
-      <section className="rounded-3xl bg-white/60 border border-ink/8 p-6">
+      <section className="rounded-3xl bg-surface/60 border border-ink/8 p-6">
         <div className="flex items-baseline justify-between">
           <h2 className="font-semibold">Gross bookings, last 30 days</h2>
           <span className="text-xs text-ink-soft">Peak {inr(max)}/day</span>
@@ -65,7 +65,7 @@ export function AdminOverview() {
                 animate={{ height: `${(d.grossPaise / max) * 100}%` }}
                 transition={{ delay: i * 0.015, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               />
-              <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink text-cream text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+              <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap keep-dark rounded-lg bg-ink text-cream text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                 {d.day.slice(5)} · {inr(d.grossPaise)}
               </div>
             </div>
@@ -121,7 +121,7 @@ function TherapistReview({ t }: { t: TherapistPrivate & { email: string } }) {
     onError: (e) => toast('error', (e as Error).message)
   });
   return (
-    <motion.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className="rounded-3xl bg-white/60 border border-ink/8 p-5">
+    <motion.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className="rounded-3xl bg-surface/60 border border-ink/8 p-5">
       <div className="flex flex-col md:flex-row gap-5">
         <div className="flex items-start gap-4 flex-1 min-w-0">
           <Avatar src={t.photoUrl} name={t.displayName} className="size-14" />
@@ -159,7 +159,7 @@ export function AdminBookings() {
   const { data, isLoading } = useQuery({ queryKey: ['admin-bookings'], queryFn: () => api<{ bookings: Booking[] }>('/admin/bookings') });
   if (isLoading) return <Spinner />;
   return (
-    <div className="overflow-x-auto rounded-3xl border border-ink/8 bg-white/60">
+    <div className="overflow-x-auto rounded-3xl border border-ink/8 bg-surface/60">
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-ink-soft">
           <tr className="border-b border-ink/8">
@@ -192,7 +192,7 @@ export function AdminAudit() {
   const { data, isLoading } = useQuery({ queryKey: ['admin-audit'], queryFn: () => api<{ events: { id: number; action: string; entity: string; entityId: string; actor: string; createdAt: string }[] }>('/admin/audit') });
   if (isLoading) return <Spinner />;
   return (
-    <ul className="divide-y divide-ink/8 rounded-3xl border border-ink/8 bg-white/60">
+    <ul className="divide-y divide-ink/8 rounded-3xl border border-ink/8 bg-surface/60">
       {data?.events.map((e) => (
         <li key={e.id} className="px-5 py-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span className="font-mono text-xs text-ink-soft w-40">{new Date(e.createdAt).toLocaleString('en-IN')}</span>

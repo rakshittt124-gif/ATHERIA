@@ -99,7 +99,7 @@ export default function Checkout() {
   if (isLoading || !booking)
     return (
       <div className="min-h-[70vh] grid place-items-center">
-        {error ? <p className="text-red-700">{(error as Error).message}</p> : <Spinner className="size-6" />}
+        {error ? <p className="text-red-700 dark:text-red-400">{(error as Error).message}</p> : <Spinner className="size-6" />}
       </div>
     );
 
@@ -114,7 +114,7 @@ export default function Checkout() {
           <motion.div key="pay" exit={{ opacity: 0, scale: 0.97 }} className="grid md:grid-cols-[1fr_1.1fr] gap-8 items-start">
             <div>
               <h1 className="text-4xl font-medium tracking-[-0.04em]">Confirm your session</h1>
-              <div className="mt-8 rounded-3xl bg-white/70 border border-ink/10 p-6">
+              <div className="mt-8 rounded-3xl bg-surface/70 border border-ink/10 p-6">
                 <div className="flex items-center gap-4">
                   <Avatar src={booking.therapist.photoUrl} name={booking.therapist.displayName} className="size-14" />
                   <div>
@@ -124,7 +124,7 @@ export default function Checkout() {
                 </div>
                 <div className="mt-6 space-y-3 text-sm">
                   <Row label="When" value={fmtDateTime(booking.startsAt)} />
-                  <Row label="Format" value="1:1 private video, in your browser" />
+                  <Row label="Format" value={booking.sessionMode === 'in_person' ? `In person · ${booking.clinicAddress ?? 'at their practice'}` : '1:1 private video, in your browser'} />
                   <Row label="Reference" value={<span className="font-mono">{booking.reference}</span>} />
                 </div>
                 <div className="mt-6 pt-5 border-t border-ink/10 space-y-2 text-sm">
@@ -138,7 +138,7 @@ export default function Checkout() {
               </div>
             </div>
 
-            <div className="rounded-[32px] bg-ink text-cream p-7 sm:p-9 md:mt-16">
+            <div className="keep-dark panel-lift rounded-[32px] bg-ink text-cream p-7 sm:p-9 md:mt-16">
               {booking.status === 'pending_payment' && !expired ? (
                 <>
                   <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ function Success({ booking }: { booking: Booking }) {
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="mt-4 text-ink-soft">
         {booking.therapist.displayName} · {fmtDateTime(booking.startsAt)}
         <br />
-        Your room opens 10 minutes before the session. Reference <span className="font-mono">{booking.reference}</span>.
+        {booking.sessionMode === 'in_person' ? <>See you at {booking.clinicAddress ?? 'their practice'}.</> : 'Your room opens 10 minutes before the session.'} Reference <span className="font-mono">{booking.reference}</span>.
       </motion.p>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-8 flex flex-wrap justify-center gap-3">
         <ButtonLink to="/dashboard">Go to my sessions</ButtonLink>
@@ -246,9 +246,10 @@ function Success({ booking }: { booking: Booking }) {
               title: `Therapy session with ${booking.therapist.displayName}`,
               start: booking.startsAt,
               end: booking.endsAt,
-              description: `Join from your Aetheria dashboard. Reference ${booking.reference}.`,
-              url: `${location.origin}/session/${booking.id}`,
-              uid: booking.id
+              description: booking.sessionMode === 'in_person' ? `In person. Reference ${booking.reference}.` : `Join from your Aetheria dashboard. Reference ${booking.reference}.`,
+              url: booking.sessionMode === 'in_person' ? `${location.origin}/dashboard` : `${location.origin}/session/${booking.id}`,
+              uid: booking.id,
+              location: booking.sessionMode === 'in_person' ? (booking.clinicAddress ?? undefined) : 'Aetheria video room'
             })
           }
         >

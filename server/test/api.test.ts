@@ -5,6 +5,7 @@ import { app, makeAdmin, pool, resetDb, signup, verifiedTherapist } from './help
 import { splitAmount } from '../src/lib/money.js';
 import { verifyCheckoutSignature } from '../src/lib/razorpay.js';
 import { checkSessionAccess } from '../src/lib/sessionAccess.js';
+import { resolvePlace } from '../src/lib/places.js';
 
 beforeEach(resetDb);
 afterAll(() => pool.end());
@@ -268,5 +269,90 @@ describe('admin ledger', () => {
     expect(csv.text).toContain('"1800.00","1620.00","180.00"');
     const overview = await admin.get('/api/admin/overview').expect(200);
     expect(overview.body).toMatchObject({ grossPaise: 180000, platformFeePaise: 18000, therapistPayoutPaise: 162000 });
+  });
+});
+
+describe('find therapists near you', () => {
+  async function placed(place: string, modes: string[]) {
+    const t = await verifiedTherapist();
+    const p = resolvePlace(place)!;
+    await pool.query(
+      `update therapist_profiles set city = $2, latitude = $3, longitude = $4, session_modes = $5, clinic_address = 'Somewhere 1'
+       where id = $1`,
+      [t.profile.id, p.city, p.lat, p.lng, modes]
+    );
+    return t;
+  }
+
+  it('resolves areas, aliases and PIN codes offline', () => {
+    expect(resolvePlace('Indiranagar')?.city).toBe('Bengaluru');
+    expect(resolvePlace('bangalore')?.label).toBe('Bengaluru');
+    expect(resolvePlace('Bandra West, Mumbai')?.precision).toBe('locality');
+    expect(resolvePlace('110016')?.label).toContain('Hauz Khas');
+    expect(resolvePlace('110099')?.precision).toBe('pin-area');
+    expect(resolvePlace('Atlantis')).toBeNull();
+  });
+
+  it('filters by radius, sorts by distance and reports the origin', async () => {
+    const kora = await placed('Koramangala, Bengaluru', ['online', 'in_person']);
+    const indira = await placed('Indiranagar, Bengaluru', ['online']);
+    const delhi = await placed('Hauz Khas, Delhi', ['online', 'in_person']);
+    const near = await request(app).get('/api/therapists?near=HSR%20Layout&radiusKm=25').expect(200);
+    expect(near.body.origin.label).toBe('HSR Layout, Bengaluru');
+    expect(near.body.therapists.map((t: any) => t.id)).toEqual([kora.profile.id, indira.profile.id]);
+    expect(near.body.therapists[0].distanceKm).toBeGreaterThan(0);
+    expect(near.body.therapists[0].distanceKm).toBeLessThan(near.body.therapists[1].distanceKm);
+    expect(near.body.therapists[0].clinicAddress).toBe('Somewhere 1');
+    expect(near.body.therapists[1].clinicAddress).toBeNull(); // online-only: address stays private
+
+    const inPerson = await request(app).get('/api/therapists?near=560102&radiusKm=25&mode=in_person').expect(200);
+    expect(inPerson.body.therapists.map((t: any) => t.id)).toEqual([kora.profile.id]);
+
+    const device = await request(app).get('/api/therapists?lat=28.55&lng=77.2&radiusKm=10').expect(200);
+    expect(device.body.therapists.map((t: any) => t.id)).toEqual([delhi.profile.id]);
+
+    const anywhere = await request(app).get('/api/therapists?near=Delhi').expect(200);
+    expect(anywhere.body.therapists[0].id).toBe(delhi.profile.id);
+    expect(anywhere.body.therapists).toHaveLength(3);
+
+    const unknown = await request(app).get('/api/therapists?near=Atlantis').expect(404);
+    expect(unknown.body.error.code).toBe('place_not_found');
+  });
+
+  it('books in person only where offered, and keeps in-person sessions out of the video room', async () => {
+    const onlineOnly = await placed('Powai, Mumbai', ['online']);
+    const both = await placed('Bandra West, Mumbai', ['online', 'in_person']);
+    const c = await signup('client');
+    await c.agent.post('/api/bookings').send({ slotId: onlineOnly.slots[0], sessionMode: 'in_person' }).expect(400);
+    const res = await c.agent.post('/api/bookings').send({ slotId: both.slots[0], sessionMode: 'in_person' }).expect(201);
+    expect(res.body.booking.sessionMode).toBe('in_person');
+    expect(res.body.booking.clinicAddress).toBe('Somewhere 1, Mumbai');
+    await c.agent.post('/api/payments/mock/complete').send({ bookingId: res.body.booking.id }).expect(200);
+    expect((await checkSessionAccess(c.user.id, res.body.booking.id)).reason).toBe('in_person');
+  });
+
+  it('places a therapist practice on the map and requires an address for in-person sessions', async () => {
+    const t = await verifiedTherapist();
+    const { body } = await t.agent.get('/api/therapist/profile').expect(200);
+    const p = body.profile;
+    const base = {
+      displayName: p.displayName, title: p.title, bio: p.bio, focusAreas: p.focusAreas, languages: p.languages,
+      approaches: [], experienceYears: 5, feePaise: 150000, sessionMinutes: 50, licenseBody: p.licenseBody,
+      licenseNumber: p.licenseNumber, photoUrl: '', razorpayAccountId: ''
+    };
+    await t.agent.put('/api/therapist/profile').send({ ...base, city: 'Pune', locality: 'Baner', sessionModes: ['in_person'] }).expect(400);
+    await t.agent
+      .put('/api/therapist/profile')
+      .send({ ...base, city: 'Pune', locality: 'Nowhereville', pincode: '', clinicAddress: 'Flat 2', sessionModes: ['in_person'] })
+      .expect(200); // falls back to the city centre
+    const ok = await t.agent
+      .put('/api/therapist/profile')
+      .send({ ...base, city: 'Pune', locality: 'Baner', pincode: '411045', clinicAddress: 'Baner Road 1', sessionModes: ['online', 'in_person'] })
+      .expect(200);
+    expect(ok.body.profile.hasCoordinates).toBe(true);
+    expect(ok.body.profile.sessionModes).toEqual(['online', 'in_person']);
+    const found = await request(app).get('/api/therapists?near=Aundh&radiusKm=10').expect(200);
+    expect(found.body.therapists.map((x: any) => x.id)).toContain(p.id);
+    await t.agent.put('/api/therapist/profile').send({ ...base, pincode: '12345' }).expect(400);
   });
 });

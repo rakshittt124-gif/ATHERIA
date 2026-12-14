@@ -28,6 +28,23 @@ export interface Therapist {
   reviewCount: number;
   sessionsCompleted: number;
   nextAvailableAt: string | null;
+  city: string | null;
+  locality: string | null;
+  pincode: string | null;
+  sessionModes: SessionMode[];
+  clinicAddress: string | null;
+  distanceKm: number | null;
+  coords: { lat: number; lng: number } | null;
+}
+
+export type SessionMode = 'online' | 'in_person';
+
+export interface Origin {
+  label: string;
+  city: string;
+  lat: number;
+  lng: number;
+  precision: 'locality' | 'city' | 'pin-area' | 'device';
 }
 
 export interface TherapistPrivate extends Therapist {
@@ -35,6 +52,7 @@ export interface TherapistPrivate extends Therapist {
   verificationStatus: 'pending' | 'verified' | 'rejected';
   verificationNote: string | null;
   razorpayAccountId: string | null;
+  hasCoordinates: boolean;
   email?: string;
 }
 
@@ -59,6 +77,8 @@ export interface Booking {
   therapistPayoutPaise: number;
   platformFeePaise: number;
   commissionBps: number;
+  sessionMode: SessionMode;
+  clinicAddress: string | null;
   createdAt: string;
   cancelledAt: string | null;
   cancelReason: string | null;
@@ -83,6 +103,8 @@ export interface Meta {
   focusAreas: string[];
   languages: string[];
   therapistCount: number;
+  cities: { city: string; count: number }[];
+  places: string[];
   commissionBps: number;
   paymentsMode: 'razorpay' | 'mock';
   cancellationWindowHours: number;

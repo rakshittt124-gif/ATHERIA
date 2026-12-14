@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { AnimatePresence, motion, useScroll, useTransform, useMotionValueEvent } from 'motion/react';
 import { ArrowRight, ArrowUpRight, CalendarCheck, Eye, Lock, MessageCircleHeart, NotebookPen, Plus, ShieldCheck, Sparkles, Video, Wind } from 'lucide-react';
 import { api } from '../lib/api';
@@ -11,6 +12,7 @@ import { Counter, Marquee, Reveal, SplitText, TiltCard } from '../components/mot
 import { TherapistCard, TherapistCardSkeleton } from '../components/TherapistCard';
 import { BreathingOrb } from '../components/BreathingOrb';
 import { CrisisNote } from '../components/Layout';
+import { LocationSearch } from '../components/LocationSearch';
 
 const OrbScene = lazy(() => import('../three/OrbScene'));
 
@@ -38,7 +40,7 @@ function Hero({ mood, intensity }: { mood: string; intensity: number }) {
       <div className="max-w-[1220px] mx-auto px-5 sm:px-10 pt-24 sm:pt-32 lg:pt-36 grid lg:grid-cols-[1.05fr_1fr] gap-6 items-center min-h-[100svh]">
         <motion.div style={{ y: textY, opacity: textOpacity }} className="relative z-10 pb-16 lg:pb-24">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Eyebrow>Private online therapy · India</Eyebrow>
+            <Eyebrow>In person or online · India</Eyebrow>
           </motion.div>
           <SplitText
             text="Therapy that feels like coming home to yourself."
@@ -51,15 +53,18 @@ function Hero({ mood, intensity }: { mood: string; intensity: number }) {
             transition={{ delay: 0.8, duration: 0.8 }}
             className="mt-6 text-base sm:text-lg text-ink-soft max-w-lg leading-relaxed"
           >
-            Book a verified psychologist for a private 1:1 video session — often the same week. You pay exactly the fee they set. No subscriptions, no markup.
+            Find a verified psychologist near you, or meet one online in a private video room — often the same week. You pay exactly the fee they set. No subscriptions, no markup.
           </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }} className="mt-9 flex flex-wrap items-center gap-3">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }} className="mt-9 max-w-lg">
+            <HeroLocationSearch />
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.8 }} className="mt-4 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <ButtonLink to="/therapists" size="lg" variant="primary">
-                Find your therapist <ArrowRight className="size-4" />
+              <ButtonLink to="/therapists" size="lg" variant="ghost">
+                Browse everyone <ArrowRight className="size-4" />
               </ButtonLink>
             </Magnetic>
-            <ButtonLink to="/#calibrator" size="lg" variant="ghost">
+            <ButtonLink to="/#calibrator" size="lg" variant="ghost" className="!border-transparent">
               Not sure where to start?
             </ButtonLink>
           </motion.div>
@@ -144,7 +149,7 @@ function Stats() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08}>
-            <TiltCard className="h-full rounded-[28px] bg-white/60 backdrop-blur border border-ink/8 p-6 shadow-[0_14px_35px_-20px_rgba(39,38,36,.25)]">
+            <TiltCard className="h-full rounded-[28px] bg-surface/60 backdrop-blur border border-ink/8 p-6 shadow-[0_14px_35px_-20px_rgba(39,38,36,.25)]">
               <div className="font-mono text-[10px] tracking-[0.2em] text-clay">0{i + 1}</div>
               <div className="mt-6 text-3xl sm:text-4xl font-semibold tracking-[-0.03em]">{s.v}</div>
               <div className="mt-1 text-sm font-semibold">{s.label}</div>
@@ -180,7 +185,7 @@ function Calibrator({ mood, setMood, intensity, setIntensity }: { mood: string; 
                 onClick={() => setMood(x.id)}
                 className={cx(
                   'focus-ring relative rounded-full px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer',
-                  mood === x.id ? 'text-cream' : 'text-ink bg-white/60 border border-ink/10 hover:border-ink/30'
+                  mood === x.id ? 'text-cream' : 'text-ink bg-surface/60 border border-ink/10 hover:border-ink/30'
                 )}
                 aria-pressed={mood === x.id}
               >
@@ -211,7 +216,7 @@ function Calibrator({ mood, setMood, intensity, setIntensity }: { mood: string; 
           </Reveal>
         </div>
         <Reveal delay={0.1}>
-          <div className="relative rounded-[36px] bg-ink text-cream p-8 sm:p-10 overflow-hidden min-h-[380px]">
+          <div className="keep-dark panel-lift relative rounded-[36px] bg-ink text-cream p-8 sm:p-10 overflow-hidden min-h-[380px]">
             <motion.div
               className="absolute -right-24 -top-24 size-80 rounded-full blur-3xl opacity-60"
               animate={{ backgroundColor: m.color, scale: 0.8 + intensity * 0.6 }}
@@ -250,9 +255,9 @@ function Calibrator({ mood, setMood, intensity, setIntensity }: { mood: string; 
 }
 
 const STEPS = [
-  { icon: Sparkles, title: 'Tell us what you need', body: 'Filter by what is on your mind, language and budget. Every therapist shows their real fee, training and approach up front.' },
+  { icon: Sparkles, title: 'Tell us what you need', body: 'Search by your area or PIN code to find someone close by, then filter by what is on your mind, language and budget. Every therapist shows their real fee, training and approach up front.' },
   { icon: CalendarCheck, title: 'Pick a time that works', body: 'Choose an open slot in your timezone. It is held for you for 10 minutes while you pay securely with UPI, card or netbanking via Razorpay.' },
-  { icon: Video, title: 'Meet in a private room', body: 'Join from your browser — no app needed. Video goes directly between you and your therapist, encrypted, and is never recorded.' },
+  { icon: Video, title: 'Meet in person or online', body: 'Visit their practice, or join a private video room from your browser — no app needed. Video goes directly between you and your therapist, encrypted, and is never recorded.' },
   { icon: NotebookPen, title: 'Keep the thread', body: 'Write private notes only you can see, breathe with the built-in guide, and rebook the same therapist in a couple of taps.' }
 ];
 
@@ -273,7 +278,7 @@ function HowItWorks() {
         <SplitText as="h2" text="From first click to first session, gently." className="mt-4 text-4xl sm:text-5xl font-medium tracking-[-0.04em] max-w-2xl" />
         <div ref={ref} className="mt-16 grid lg:grid-cols-2 gap-12 lg:gap-20">
           <div className="hidden lg:block">
-            <div className="sticky top-32 aspect-square rounded-[40px] bg-ink overflow-hidden grid place-items-center">
+            <div className="keep-dark panel-lift sticky top-32 aspect-square rounded-[40px] bg-ink overflow-hidden grid place-items-center">
               <motion.div
                 className="absolute size-[70%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#FFC488,#E66B1F_55%,#7A2A04)]"
                 animate={{ scale: [1, 1.04, 1], rotate: active * 90 }}
@@ -303,8 +308,8 @@ function HowItWorks() {
             {STEPS.map((s, i) => (
               <div key={s.title} className="relative min-h-[40vh] lg:min-h-[55vh] flex flex-col justify-center">
                 <motion.span
-                  className="absolute -left-[34px] top-1/2 -translate-y-1/2 size-5 rounded-full border-2"
-                  animate={{ backgroundColor: i <= active ? '#E66B1F' : '#FAF7F0', borderColor: i <= active ? '#E66B1F' : 'rgba(39,38,36,.2)', scale: i === active ? 1.2 : 1 }}
+                  className={`absolute -left-[34px] top-1/2 -translate-y-1/2 size-5 rounded-full border-2 transition-colors duration-500 ${i <= active ? 'bg-amber border-amber' : 'bg-cream border-ink/20'}`}
+                  animate={{ scale: i === active ? 1.2 : 1 }}
                 />
                 <motion.div animate={{ opacity: i === active ? 1 : 0.35, x: i === active ? 0 : -6 }} transition={{ duration: 0.5 }}>
                   <div className="font-mono text-xs text-clay">Step 0{i + 1}</div>
@@ -354,7 +359,7 @@ function Transparency() {
     <section className="max-w-[1220px] mx-auto px-5 sm:px-10 pb-28">
       <div className="grid lg:grid-cols-2 gap-6">
         <Reveal>
-          <div className="h-full rounded-[36px] bg-white/60 border border-ink/8 p-8 sm:p-10">
+          <div className="h-full rounded-[36px] bg-surface/60 border border-ink/8 p-8 sm:p-10">
             <Eyebrow>Fair & transparent</Eyebrow>
             <h3 className="mt-4 text-3xl font-medium tracking-tight">Where your money goes.</h3>
             <p className="mt-3 text-ink-soft">An example session with a {inr(fee)} fee:</p>
@@ -367,7 +372,7 @@ function Transparency() {
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="h-full rounded-[36px] bg-ink text-cream p-8 sm:p-10">
+          <div className="keep-dark panel-lift h-full rounded-[36px] bg-ink text-cream p-8 sm:p-10">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
               <span className="size-1.5 rounded-full bg-amber" /> Privacy by design
             </span>
@@ -447,6 +452,7 @@ function TryBreathing() {
 
 const FAQS = [
   ['How are therapists verified?', 'Every therapist submits their qualification and registration details (for example RCI registration for clinical psychologists). Our team checks them before the profile is published, and re-checks whenever those details change.'],
+  ['Can I see someone near me in person?', 'Yes. Type your area, city or 6-digit PIN code (or tap “Near me”) on the therapists page to see who practises nearby, how far away they are, and whether they offer in-person sessions. You choose in person or video when you book.'],
   ['How much does a session cost?', 'Each therapist sets their own fee, shown on their profile. That is the exact amount you pay — we never add a booking fee on top.'],
   ['What if I need to cancel?', 'Cancel from your dashboard up to 24 hours before your session for an automatic full refund to your original payment method. If your therapist cancels, you are always refunded in full.'],
   ['Is it really private?', 'Video and audio are encrypted and flow directly between you and your therapist. Sessions are never recorded. Your notes are visible only to you.'],
@@ -490,7 +496,7 @@ function FinalCta() {
   return (
     <section className="max-w-[1220px] mx-auto px-5 sm:px-10">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[44px] bg-ink text-cream px-8 py-20 sm:py-28 text-center">
+        <div className="keep-dark panel-lift relative overflow-hidden rounded-[44px] bg-ink text-cream px-8 py-20 sm:py-28 text-center">
           <motion.div
             className="absolute left-1/2 top-1/2 size-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(230,107,31,.45),transparent_60%)]"
             animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
@@ -531,5 +537,19 @@ export default function Landing() {
       <Faq />
       <FinalCta />
     </>
+  );
+}
+
+function HeroLocationSearch() {
+  const navigate = useNavigate();
+  const [place, setPlace] = useState('');
+  return (
+    <LocationSearch
+      size="lg"
+      value={place}
+      onChange={setPlace}
+      onSubmit={(v) => navigate(`/therapists?near=${encodeURIComponent(v)}`)}
+      onLocate={(loc) => navigate(`/therapists?lat=${loc.lat}&lng=${loc.lng}`)}
+    />
   );
 }

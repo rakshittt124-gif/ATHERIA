@@ -54,7 +54,7 @@ export default function Session() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-[#161514] text-cream grid place-items-center p-6">{children}</div>;
+  return <div className="keep-dark min-h-dvh bg-[#161514] text-cream grid place-items-center p-6">{children}</div>;
 }
 
 function NotOpen({ info, onRefresh }: { info: SessionInfo['session']; onRefresh: () => void }) {
@@ -72,6 +72,8 @@ function NotOpen({ info, onRefresh }: { info: SessionInfo['session']; onRefresh:
       ? 'Your room opens 10 minutes before the session.'
       : info.blockedReason === 'preview'
         ? 'Live video needs the full app: camera access and peer-to-peer connections are switched off in this preview.'
+        : info.blockedReason === 'in_person'
+        ? 'This is an in-person session, so there is no video room. The clinic address is on your booking.'
         : info.blockedReason === 'ended'
         ? 'This session has ended.'
         : 'This booking is not confirmed, so the room is closed.';
@@ -195,7 +197,7 @@ function Room({ info }: { info: SessionInfo }) {
 
   if (!joined) {
     return (
-      <div className="min-h-dvh bg-[#161514] text-cream">
+      <div className="keep-dark min-h-dvh bg-[#161514] text-cream">
         <div className="max-w-5xl mx-auto px-5 py-10 sm:py-16 grid md:grid-cols-[1.4fr_1fr] gap-10 items-center min-h-dvh">
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="relative aspect-video rounded-[28px] overflow-hidden bg-black/60 ring-1 ring-white/10">
             {local && cam ? (
@@ -240,7 +242,7 @@ function Room({ info }: { info: SessionInfo }) {
   const remoteHasVideo = call.state === 'connected' && call.peer?.cam !== false && call.remoteStream?.getVideoTracks().length;
 
   return (
-    <div className="h-dvh bg-[#161514] text-cream flex flex-col overflow-hidden">
+    <div className="keep-dark h-dvh bg-[#161514] text-cream flex flex-col overflow-hidden">
       <header className="flex items-center justify-between px-4 sm:px-6 h-16 shrink-0">
         <div className="flex items-center gap-3">
           <CloverMark className="size-6 text-amber" />

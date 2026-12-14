@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarPlus, Star, Video } from 'lucide-react';
+import { CalendarPlus, MapPin, Navigation, Star, Video } from 'lucide-react';
 import { post } from '../../lib/api';
 import { useToast } from '../../lib/toast';
 import { downloadIcs } from '../../lib/ics';
@@ -11,7 +11,7 @@ import { Avatar, Button, ButtonLink, StatusPill, Textarea, cx } from '../../comp
 
 export function canJoinSoon(b: Booking) {
   const now = Date.now();
-  return b.status === 'confirmed' && now >= new Date(b.startsAt).getTime() - 10 * 60000 && now <= new Date(b.endsAt).getTime() + 30 * 60000;
+  return b.status === 'confirmed' && b.sessionMode !== 'in_person' && now >= new Date(b.startsAt).getTime() - 10 * 60000 && now <= new Date(b.endsAt).getTime() + 30 * 60000;
 }
 
 export function BookingRow({ b, perspective, index = 0 }: { b: Booking; perspective: 'client' | 'therapist'; index?: number }) {
@@ -31,6 +31,7 @@ export function BookingRow({ b, perspective, index = 0 }: { b: Booking; perspect
   });
   const joinable = canJoinSoon(b);
   const name = perspective === 'client' ? b.therapist.displayName : b.client.fullName ?? 'Client';
+  const inPerson = b.sessionMode === 'in_person';
 
   return (
     <motion.li
@@ -38,19 +39,35 @@ export function BookingRow({ b, perspective, index = 0 }: { b: Booking; perspect
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className={cx('rounded-3xl border p-5 sm:p-6 bg-white/60', joinable ? 'border-amber shadow-[0_0_0_4px_rgba(230,107,31,.12)]' : 'border-ink/8')}
+      className={cx('rounded-3xl border p-5 sm:p-6 bg-surface/60', joinable ? 'border-amber shadow-[0_0_0_4px_rgba(230,107,31,.12)]' : 'border-ink/8')}
     >
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <div className="flex items-center gap-4 flex-1 min-w-0">
           {perspective === 'client' ? <Avatar src={b.therapist.photoUrl} name={name} className="size-12" /> : <Avatar name={name} className="size-12" />}
           <div className="min-w-0">
             <div className="font-semibold truncate">{name}</div>
-            <div className="text-sm text-ink-soft">{fmtDateTime(b.startsAt)}</div>
+            <div className="text-sm text-ink-soft flex flex-wrap items-center gap-x-2">
+              {fmtDateTime(b.startsAt)}
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
+                {inPerson ? <MapPin className="size-3.5 text-amber" /> : <Video className="size-3.5 text-ink-soft" />}
+                {inPerson ? 'In person' : 'Video'}
+              </span>
+            </div>
+            {inPerson && b.clinicAddress && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.clinicAddress)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-0.5 inline-flex items-center gap-1 text-xs text-amber-deep hover:underline"
+              >
+                <Navigation className="size-3" /> {b.clinicAddress}
+              </a>
+            )}
             <div className="mt-1 flex items-center gap-2 text-[11px] text-ink-soft">
               <StatusPill status={b.status} />
               <span className="font-mono">{b.reference}</span>
               <span>· {perspective === 'therapist' ? `you receive ${inr(b.therapistPayoutPaise)}` : inr(b.amountPaise)}</span>
-              {b.payment?.status === 'refunded' && <span className="text-emerald-700 font-semibold">Refunded</span>}
+              {b.payment?.status === 'refunded' && <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Refunded</span>}
             </div>
           </div>
         </div>
@@ -62,15 +79,17 @@ export function BookingRow({ b, perspective, index = 0 }: { b: Booking; perspect
           )}
           {b.status === 'confirmed' && upcoming && !joinable && (
             <>
-              <ButtonLink to={`/session/${b.id}`} variant="soft" size="sm">
-                Room
-              </ButtonLink>
+              {!inPerson && (
+                <ButtonLink to={`/session/${b.id}`} variant="soft" size="sm">
+                  Room
+                </ButtonLink>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
                 icon={<CalendarPlus className="size-3.5" />}
                 onClick={() =>
-                  downloadIcs({ title: `Session with ${name}`, start: b.startsAt, end: b.endsAt, description: `Reference ${b.reference}`, url: `${location.origin}/session/${b.id}`, uid: b.id })
+                  downloadIcs({ title: `Session with ${name}`, start: b.startsAt, end: b.endsAt, description: `Reference ${b.reference}`, url: inPerson ? `${location.origin}/dashboard` : `${location.origin}/session/${b.id}`, uid: b.id, location: inPerson ? (b.clinicAddress ?? undefined) : 'Aetheria video room' })
                 }
               >
                 Calendar

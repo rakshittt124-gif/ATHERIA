@@ -18,7 +18,7 @@ export function CloverMark({ className = 'size-5' }: { className?: string }) {
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 const variants = {
-  primary: 'bg-ink text-cream hover:bg-black shadow-[0_10px_30px_-10px_rgba(39,38,36,.6)]',
+  primary: 'bg-ink text-cream hover:bg-ink/85 shadow-[0_10px_30px_-10px_rgba(39,38,36,.6)]',
   amber: 'bg-amber text-white hover:bg-amber-deep shadow-[0_12px_30px_-10px_rgba(230,107,31,.7)]',
   ghost: 'bg-transparent text-ink hover:bg-ink/5 border border-ink/15',
   soft: 'bg-sand text-ink hover:bg-linen'
@@ -109,7 +109,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
       <span className="block text-xs font-semibold text-ink mb-1.5">{label}</span>
       {children}
       {error ? (
-        <span className="block text-xs text-red-700 mt-1.5">{error}</span>
+        <span className="block text-xs text-red-700 dark:text-red-400 mt-1.5">{error}</span>
       ) : hint ? (
         <span className="block text-xs text-ink-soft mt-1.5">{hint}</span>
       ) : null}
@@ -118,7 +118,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 }
 
 const inputCls =
-  'w-full rounded-2xl border border-ink/12 bg-white/70 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 outline-none transition focus:border-amber focus:ring-4 focus:ring-amber/15';
+  'w-full rounded-2xl border border-ink/12 bg-surface/70 px-4 py-3 text-sm text-ink placeholder:text-ink-soft/60 outline-none transition focus:border-amber focus:ring-4 focus:ring-amber/15';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cx(inputCls, className)} {...p} />;
@@ -168,15 +168,15 @@ export function Avatar({ src, name, className = 'size-12' }: { src?: string | nu
 
 export function StatusPill({ status }: { status: string }) {
   const map: Record<string, string> = {
-    confirmed: 'bg-emerald-100 text-emerald-800',
+    confirmed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300',
     completed: 'bg-ink/8 text-ink',
     pending_payment: 'bg-amber/15 text-amber-deep',
-    cancelled: 'bg-red-100 text-red-800',
+    cancelled: 'bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300',
     expired: 'bg-ink/5 text-ink-soft',
-    verified: 'bg-emerald-100 text-emerald-800',
+    verified: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300',
     pending: 'bg-amber/15 text-amber-deep',
-    rejected: 'bg-red-100 text-red-800',
-    open: 'bg-emerald-50 text-emerald-800',
+    rejected: 'bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300',
+    open: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300',
     held: 'bg-amber/15 text-amber-deep',
     booked: 'bg-ink text-cream'
   };

@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-ink text-cream pl-3 pr-5 py-2.5 text-sm shadow-2xl"
+              className="keep-dark panel-lift pointer-events-auto flex items-center gap-2.5 rounded-full bg-ink text-cream pl-3 pr-5 py-2.5 text-sm shadow-2xl"
             >
               {t.kind === 'success' ? <CheckCircle2 className="size-4 text-amber" /> : <AlertCircle className="size-4 text-red-300" />}
               {t.text}
