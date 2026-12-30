@@ -1,6 +1,8 @@
-# Orbmind — private therapy, in person or online
+# Orbmind: private therapy, offline or online
 
-A full-stack rebuild of the Orbmind prototype: a marketplace where clients in India find verified therapists near them (or anywhere, online) and book private 1:1 sessions, in person at the therapist's practice or over encrypted video, with transparent fees and a 90/10 payout split.
+**Status: prototype.** Live demo: https://orbmind-app.vercel.app (fictional therapists, simulated payments). Testing and launch come after funding.
+
+A full-stack marketplace where clients in India find verified therapists near them (or anywhere, online) and book private 1:1 sessions, in person at the therapist's practice or over encrypted video, with transparent fees and a 90/10 payout split.
 
 | | |
 |---|---|
@@ -27,7 +29,7 @@ Requirements: Node 22+, PostgreSQL 14+.
 
 ```bash
 cp .env.example .env              # then set JWT_SECRET (openssl rand -hex 32)
-createdb orbmind                 # or point DATABASE_URL at any Postgres
+createdb orbmind                  # or point DATABASE_URL at any Postgres
 npm install
 npm run db:seed                   # migrations + fictional demo data
 npm run dev                       # API on :4000, web on http://localhost:5173
