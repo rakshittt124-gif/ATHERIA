@@ -3,5 +3,6 @@ dist
 .env
 *.log
 coverage
+orbmind-source.zip
 aetheria-source.zip
 dist-preview

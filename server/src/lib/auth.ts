@@ -19,13 +19,13 @@ export const verifyPassword = (pw: string, hash: string) => bcrypt.compare(pw, h
 export function signSession(user: SessionUser) {
   return jwt.sign({ sub: user.id, role: user.role, tv: user.tv }, config.JWT_SECRET, {
     expiresIn: TTL_SECONDS,
-    issuer: 'aetheria'
+    issuer: 'orbmind'
   });
 }
 
 export function readSession(token: string): SessionUser | null {
   try {
-    const p = jwt.verify(token, config.JWT_SECRET, { issuer: 'aetheria' }) as jwt.JwtPayload;
+    const p = jwt.verify(token, config.JWT_SECRET, { issuer: 'orbmind' }) as jwt.JwtPayload;
     return { id: String(p.sub), role: p.role as Role, tv: Number(p.tv ?? 0) };
   } catch {
     return null;

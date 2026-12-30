@@ -108,7 +108,7 @@ adminRouter.get(
         r.payment_status, r.payment_id].map(csvCell).join(',')
     );
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="aetheria-ledger-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.setHeader('Content-Disposition', `attachment; filename="orbmind-ledger-${new Date().toISOString().slice(0, 10)}.csv"`);
     res.send([header.join(','), ...lines].join('\n'));
   })
 );

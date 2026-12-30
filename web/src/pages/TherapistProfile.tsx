@@ -89,7 +89,7 @@ export default function TherapistProfile() {
             </motion.div>
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
-                <BadgeCheck className="size-4" /> Verified by Aetheria
+                <BadgeCheck className="size-4" /> Verified by Orbmind
               </div>
               <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-4xl sm:text-5xl font-medium tracking-[-0.04em]">
                 {t.displayName}

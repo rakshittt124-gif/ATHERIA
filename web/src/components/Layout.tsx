@@ -70,11 +70,11 @@ function Nav() {
           scrolled || open ? 'bg-cream/85 backdrop-blur-xl border-ink/10 shadow-[0_8px_30px_rgba(39,38,36,.08)]' : 'bg-transparent border-transparent'
         )}
       >
-        <Link to="/" className="flex items-center gap-2 focus-ring rounded-full" aria-label="Aetheria home">
+        <Link to="/" className="flex items-center gap-2 focus-ring rounded-full" aria-label="Orbmind home">
           <motion.span whileHover={{ rotate: 90 }} transition={{ type: 'spring', stiffness: 200 }} className="text-amber">
             <CloverMark className="size-6" />
           </motion.span>
-          <span className="text-lg font-semibold tracking-tight">aetheria</span>
+          <span className="text-lg font-semibold tracking-tight">orbmind</span>
         </Link>
         <div className="hidden md:flex items-center gap-1">
           {links.map((l) => (
@@ -148,7 +148,7 @@ export function CrisisNote({ className }: { className?: string }) {
     <div className={cx('flex items-start gap-3 rounded-2xl bg-ink/[.04] border border-ink/8 p-4 text-xs text-ink-soft leading-relaxed', className)}>
       <LifeBuoy className="size-4 shrink-0 text-amber mt-0.5" />
       <p>
-        <strong className="text-ink">In crisis or thinking about harming yourself?</strong> Aetheria is not an emergency service. In India call{' '}
+        <strong className="text-ink">In crisis or thinking about harming yourself?</strong> Orbmind is not an emergency service. In India call{' '}
         <a className="underline font-semibold text-ink" href="tel:14416">Tele-MANAS 14416</a> (24×7, free) or{' '}
         <a className="underline font-semibold text-ink" href="tel:112">112</a> for emergencies.
       </p>
@@ -163,14 +163,14 @@ function Footer() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <CloverMark className="size-6 text-amber" />
-            <span className="text-lg font-semibold">aetheria</span>
+            <span className="text-lg font-semibold">orbmind</span>
           </div>
-          <p className="text-sm text-ink-soft max-w-xs">Private, verified 1:1 therapy, in person or over encrypted video. You pay exactly the fee your therapist sets.</p>
+          <p className="text-sm text-ink-soft max-w-xs">An early prototype of private 1:1 therapy, offline or online. We’ll test it and launch it after funding.</p>
           <CrisisNote />
         </div>
         {[
-          { h: 'Clients', l: [['Find a therapist', '/therapists'], ['How it works', '/#how-it-works'], ['FAQ', '/#faq']] },
-          { h: 'Therapists', l: [['Join Aetheria', '/auth?mode=signup&role=therapist'], ['Therapist sign in', '/auth?mode=signin']] },
+          { h: 'Clients', l: [['Find a therapist', '/therapists'], ['How it works', '/#how-it-works'], ['Our plan', '/#plan'], ['FAQ', '/#faq']] },
+          { h: 'Therapists', l: [['Join Orbmind', '/auth?mode=signup&role=therapist'], ['Therapist sign in', '/auth?mode=signin']] },
           { h: 'Legal', l: [['Privacy', '/legal/privacy'], ['Terms', '/legal/terms'], ['Refunds', '/legal/terms#refunds']] }
         ].map((col) => (
           <div key={col.h}>
@@ -187,7 +187,7 @@ function Footer() {
           </div>
         ))}
       </div>
-      <div className="max-w-[1220px] mx-auto px-5 sm:px-10 pb-8 text-xs text-ink-soft">© {new Date().getFullYear()} Aetheria. All rights reserved.</div>
+      <div className="max-w-[1220px] mx-auto px-5 sm:px-10 pb-8 text-xs text-ink-soft">© {new Date().getFullYear()} Orbmind. All rights reserved.</div>
     </footer>
   );
 }
@@ -197,7 +197,7 @@ function PreviewBadge() {
   return (
     <div className="fixed bottom-4 left-4 z-[80] flex items-center gap-2 keep-dark panel-lift rounded-full bg-ink/90 text-cream text-[11px] pl-3 pr-1 py-1 shadow-xl backdrop-blur">
       <span className="size-1.5 rounded-full bg-amber animate-pulse" />
-      Interactive preview · data is simulated in your browser
+      Prototype · therapists and payments are simulated
       <button
         className="ml-1 rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-1 cursor-pointer"
         onClick={async () => {

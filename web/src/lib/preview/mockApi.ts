@@ -7,11 +7,11 @@ import { practiceAddress } from '../format';
 import { distanceKm, placeSuggestions, resolvePlace } from '../../../../server/src/lib/places';
 
 type Row = Record<string, any>;
-const KEY = 'aetheria-preview-v2';
+const KEY = 'orbmind-preview-v2';
 const COMMISSION = 1000;
 const now = () => Date.now();
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + now().toString(36));
-const ref = () => 'AE-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const ref = () => 'OM-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
 const THERAPISTS = [
   ['Dr. Arundhati Sen', 'Clinical Psychologist · Somatic therapy', ['Burnout & Overwhelm', 'Anxiety & Overthinking'], ['English', 'Hindi', 'Bengali'], ['Somatic Experiencing', 'CBT', 'Polyvagal-informed'], 14, 1800, 'I work with people whose bodies are keeping score of years of overwork. Together we slow the nervous system down first, then make room for the harder conversations about pace, boundaries and what rest actually looks like for you.', ['Salt Lake, Kolkata', '700064', '2nd floor, CF-118, Sector I, Salt Lake', ['online', 'in_person']]],
@@ -31,15 +31,15 @@ const THERAPISTS = [
 function seed() {
   const db: Row = { users: [], therapists: [], slots: [], bookings: [], notes: {}, reviews: [], audit: [], session: null };
   const user = (email: string, fullName: string, role: string, extra: Row = {}) => {
-    const u = { id: uid(), email, fullName, role, wellnessGoal: null, password: 'aetheria-demo-123', ...extra };
+    const u = { id: uid(), email, fullName, role, wellnessGoal: null, password: 'orbmind-demo-123', ...extra };
     db.users.push(u);
     return u;
   };
-  const client = user('client.demo@aetheria.local', 'Aarav Demo', 'client', { wellnessGoal: 'Sleep better and worry less' });
-  user('admin.demo@aetheria.local', 'Demo Admin', 'admin');
+  const client = user('client.demo@orbmind.local', 'Aarav Demo', 'client', { wellnessGoal: 'Sleep better and worry less' });
+  user('admin.demo@orbmind.local', 'Demo Admin', 'admin');
   THERAPISTS.forEach(([name, title, focus, langs, appr, years, fee, bio, [place, pin, address, modes]], i) => {
     const at = resolvePlace(pin)!;
-    const email = name.toLowerCase().replace(/^dr\.\s*/, '').split(' ')[0] + '.demo@aetheria.local';
+    const email = name.toLowerCase().replace(/^dr\.\s*/, '').split(' ')[0] + '.demo@orbmind.local';
     const u = user(email, name, 'therapist');
     const t = {
       id: uid(), userId: u.id, slug: name.toLowerCase().replace(/^dr\.\s*/, '').replace(/[^a-z]+/g, '-'), displayName: name, title, bio,
@@ -61,7 +61,7 @@ function seed() {
       });
   });
   // A therapist waiting for verification, for the admin queue.
-  const pu = user('nisha.demo@aetheria.local', 'Nisha Varma', 'therapist');
+  const pu = user('nisha.demo@orbmind.local', 'Nisha Varma', 'therapist');
   db.therapists.push({
     id: uid(), userId: pu.id, slug: 'nisha-varma', displayName: 'Nisha Varma', title: 'Counselling Psychologist', bio: 'Trauma-informed counselling for young adults.',
     focusAreas: ['Anxiety & Overthinking'], languages: ['English', 'Hindi'], approaches: ['CBT', 'Trauma-informed'], experienceYears: 6, feePaise: 120000, sessionMinutes: 50,

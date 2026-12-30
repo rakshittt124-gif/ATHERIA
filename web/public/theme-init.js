@@ -1,7 +1,7 @@
 // Runs before first paint so the page never flashes the wrong theme.
 (function () {
   try {
-    var saved = localStorage.getItem('aetheria-theme');
+    var saved = localStorage.getItem('orbmind-theme');
     var current = document.documentElement.getAttribute('data-theme');
     var theme = saved === 'light' || saved === 'dark' ? saved
       : current === 'light' || current === 'dark' ? current

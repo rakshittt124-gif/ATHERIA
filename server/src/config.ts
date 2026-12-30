@@ -3,7 +3,7 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
-  DATABASE_URL: z.string().default('postgres://aetheria:aetheria@localhost:5432/aetheria'),
+  DATABASE_URL: z.string().default('postgres://orbmind:orbmind@localhost:5432/orbmind'),
   DATABASE_SSL: z
     .enum(['true', 'false'])
     .default('false')

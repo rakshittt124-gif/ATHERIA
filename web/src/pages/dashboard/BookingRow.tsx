@@ -89,7 +89,7 @@ export function BookingRow({ b, perspective, index = 0 }: { b: Booking; perspect
                 variant="ghost"
                 icon={<CalendarPlus className="size-3.5" />}
                 onClick={() =>
-                  downloadIcs({ title: `Session with ${name}`, start: b.startsAt, end: b.endsAt, description: `Reference ${b.reference}`, url: inPerson ? `${location.origin}/dashboard` : `${location.origin}/session/${b.id}`, uid: b.id, location: inPerson ? (b.clinicAddress ?? undefined) : 'Aetheria video room' })
+                  downloadIcs({ title: `Session with ${name}`, start: b.startsAt, end: b.endsAt, description: `Reference ${b.reference}`, url: inPerson ? `${location.origin}/dashboard` : `${location.origin}/session/${b.id}`, uid: b.id, location: inPerson ? (b.clinicAddress ?? undefined) : 'Orbmind video room' })
                 }
               >
                 Calendar

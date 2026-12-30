@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
-const KEY = 'aetheria-theme';
+const KEY = 'orbmind-theme';
 const root = () => document.documentElement;
 
 export function getTheme(): Theme {

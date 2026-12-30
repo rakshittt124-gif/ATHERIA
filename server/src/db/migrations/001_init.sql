@@ -1,4 +1,4 @@
--- Aetheria core schema. Money is stored as integer paise; all times are timestamptz (UTC).
+-- Orbmind core schema. Money is stored as integer paise; all times are timestamptz (UTC).
 create extension if not exists pgcrypto;
 
 create table users (

@@ -68,7 +68,7 @@ export default function Checkout() {
           order_id: checkout.orderId,
           amount: checkout.amountPaise,
           currency: 'INR',
-          name: 'Aetheria',
+          name: 'Orbmind',
           description: `Session with ${booking.therapist.displayName}`,
           prefill: checkout.prefill,
           notes: { booking: booking.reference },
@@ -246,10 +246,10 @@ function Success({ booking }: { booking: Booking }) {
               title: `Therapy session with ${booking.therapist.displayName}`,
               start: booking.startsAt,
               end: booking.endsAt,
-              description: booking.sessionMode === 'in_person' ? `In person. Reference ${booking.reference}.` : `Join from your Aetheria dashboard. Reference ${booking.reference}.`,
+              description: booking.sessionMode === 'in_person' ? `In person. Reference ${booking.reference}.` : `Join from your Orbmind dashboard. Reference ${booking.reference}.`,
               url: booking.sessionMode === 'in_person' ? `${location.origin}/dashboard` : `${location.origin}/session/${booking.id}`,
               uid: booking.id,
-              location: booking.sessionMode === 'in_person' ? (booking.clinicAddress ?? undefined) : 'Aetheria video room'
+              location: booking.sessionMode === 'in_person' ? (booking.clinicAddress ?? undefined) : 'Orbmind video room'
             })
           }
         >

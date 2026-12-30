@@ -5,7 +5,7 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://aetheria:aetheria@localhost:5432/aetheria_test',
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://orbmind:orbmind@localhost:5432/orbmind_test',
       JWT_SECRET: 'test-secret-test-secret-test-secret-32',
       PAYMENTS_MODE: 'mock',
       WEB_ORIGIN: 'http://localhost:5173',

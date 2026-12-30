@@ -50,7 +50,7 @@ export default function AccountSettings() {
       </div>
       <div className="rounded-3xl border border-ink/10 p-5">
         <h3 className="font-semibold">Your data</h3>
-        <p className="text-sm text-ink-soft mt-1">To get a copy of your data or delete your account, email privacy@aetheria.example from your registered address. We respond within 30 days.</p>
+        <p className="text-sm text-ink-soft mt-1">To get a copy of your data or delete your account, email privacy@orbmind.example from your registered address. We respond within 30 days.</p>
       </div>
     </div>
   );

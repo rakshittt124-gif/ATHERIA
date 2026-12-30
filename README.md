@@ -1,6 +1,6 @@
-# Aetheria — private therapy, in person or online
+# Orbmind — private therapy, in person or online
 
-A full-stack rebuild of the Aetheria prototype: a marketplace where clients in India find verified therapists near them (or anywhere, online) and book private 1:1 sessions, in person at the therapist's practice or over encrypted video, with transparent fees and a 90/10 payout split.
+A full-stack rebuild of the Orbmind prototype: a marketplace where clients in India find verified therapists near them (or anywhere, online) and book private 1:1 sessions, in person at the therapist's practice or over encrypted video, with transparent fees and a 90/10 payout split.
 
 | | |
 |---|---|
@@ -27,20 +27,20 @@ Requirements: Node 22+, PostgreSQL 14+.
 
 ```bash
 cp .env.example .env              # then set JWT_SECRET (openssl rand -hex 32)
-createdb aetheria                 # or point DATABASE_URL at any Postgres
+createdb orbmind                 # or point DATABASE_URL at any Postgres
 npm install
 npm run db:seed                   # migrations + fictional demo data
 npm run dev                       # API on :4000, web on http://localhost:5173
 ```
 
-Demo accounts (password `aetheria-demo-123`): `client.demo@aetheria.local`, `admin.demo@aetheria.local`, and twelve fictional therapists across Delhi, Gurugram, Mumbai, Pune, Bengaluru, Chennai, Hyderabad, Kolkata and Kochi (`arundhati.demo@…`, `ishita.demo@…`, `vikram.demo@…`, …).
+Demo accounts (password `orbmind-demo-123`): `client.demo@orbmind.local`, `admin.demo@orbmind.local`, and twelve fictional therapists across Delhi, Gurugram, Mumbai, Pune, Bengaluru, Chennai, Hyderabad, Kolkata and Kochi (`arundhati.demo@…`, `ishita.demo@…`, `vikram.demo@…`, …).
 
 With `PAYMENTS_MODE=mock` (the default) checkout is simulated and clearly labelled "Test mode". The seeded therapist profiles are fictional demo data — remove them before launch.
 
 ### Tests
 
 ```bash
-createdb aetheria_test
+createdb orbmind_test
 npm test        # 22 integration tests against a real Postgres
 ```
 

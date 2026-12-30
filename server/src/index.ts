@@ -19,7 +19,7 @@ async function main() {
   }, 60_000);
 
   server.listen(config.PORT, () => {
-    console.log(`Aetheria API listening on :${config.PORT} (payments: ${config.PAYMENTS_MODE})`);
+    console.log(`Orbmind API listening on :${config.PORT} (payments: ${config.PAYMENTS_MODE})`);
   });
 
   const shutdown = () => {

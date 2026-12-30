@@ -76,7 +76,7 @@ export default function Auth() {
           </div>
           <AnimatePresence mode="wait">
             <motion.h1 key={mode} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mt-8 text-4xl font-medium tracking-[-0.04em]">
-              {mode === 'signup' ? 'Welcome to Aetheria.' : 'Welcome back.'}
+              {mode === 'signup' ? 'Welcome to Orbmind.' : 'Welcome back.'}
             </motion.h1>
           </AnimatePresence>
 
@@ -85,16 +85,16 @@ export default function Auth() {
               <div className="text-xs font-semibold">Preview: sign in as a demo account</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {[
-                  ['Client', 'client.demo@aetheria.local'],
-                  ['Therapist', 'arundhati.demo@aetheria.local'],
-                  ['Admin', 'admin.demo@aetheria.local']
+                  ['Client', 'client.demo@orbmind.local'],
+                  ['Therapist', 'arundhati.demo@orbmind.local'],
+                  ['Admin', 'admin.demo@orbmind.local']
                 ].map(([label, email]) => (
                   <button
                     key={email}
                     type="button"
                     className="rounded-full bg-ink text-cream px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-ink/85"
                     onClick={async () => {
-                      const r = await post<{ user: User }>('/auth/signin', { email, password: 'aetheria-demo-123' });
+                      const r = await post<{ user: User }>('/auth/signin', { email, password: 'orbmind-demo-123' });
                       qc.setQueryData(['me'], { user: r.user, therapistProfile: null });
                       await qc.invalidateQueries({ queryKey: ['me'] });
                       navigate(next, { replace: true });

@@ -40,7 +40,7 @@ function Hero({ mood, intensity }: { mood: string; intensity: number }) {
       <div className="max-w-[1220px] mx-auto px-5 sm:px-10 pt-24 sm:pt-32 lg:pt-36 grid lg:grid-cols-[1.05fr_1fr] gap-6 items-center min-h-[100svh]">
         <motion.div style={{ y: textY, opacity: textOpacity }} className="relative z-10 pb-16 lg:pb-24">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Eyebrow>In person or online · India</Eyebrow>
+            <Eyebrow>Prototype · Offline or online · India</Eyebrow>
           </motion.div>
           <SplitText
             text="Therapy that feels like coming home to yourself."
@@ -53,7 +53,7 @@ function Hero({ mood, intensity }: { mood: string; intensity: number }) {
             transition={{ delay: 0.8, duration: 0.8 }}
             className="mt-6 text-base sm:text-lg text-ink-soft max-w-lg leading-relaxed"
           >
-            Find a verified psychologist near you, or meet one online in a private video room — often the same week. You pay exactly the fee they set. No subscriptions, no markup.
+            Find a therapist near you, or meet one online in a private video room, whichever suits you. You’ll pay exactly the fee they set. This is an early prototype, so have a look around.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }} className="mt-9 max-w-lg">
             <HeroLocationSearch />
@@ -140,7 +140,7 @@ function Stats() {
   const { data: meta } = useMeta();
   const stats = [
     { v: <Counter to={0} prefix="₹" />, label: 'Booking markup', sub: 'You pay exactly the fee your therapist sets. Nothing added at checkout.' },
-    { v: <Counter to={meta?.therapistCount ?? 0} />, label: 'Verified therapists', sub: 'Every profile is credential-checked by our team before it goes live.' },
+    { v: <Counter to={meta?.therapistCount ?? 0} />, label: 'Sample therapists', sub: 'These profiles are fictional. We’ll check every real therapist’s credentials before they’re listed.' },
     { v: <Counter to={meta?.cancellationWindowHours ?? 24} suffix="h" />, label: 'Free cancellation', sub: 'Cancel up to a day before for a full refund, automatically.' },
     { v: <Counter to={0} suffix=" recordings" />, label: 'Stored video', sub: 'Video flows directly between you and your therapist. We never record it.' }
   ];
@@ -257,7 +257,7 @@ function Calibrator({ mood, setMood, intensity, setIntensity }: { mood: string; 
 const STEPS = [
   { icon: Sparkles, title: 'Tell us what you need', body: 'Search by your area or PIN code to find someone close by, then filter by what is on your mind, language and budget. Every therapist shows their real fee, training and approach up front.' },
   { icon: CalendarCheck, title: 'Pick a time that works', body: 'Choose an open slot in your timezone. It is held for you for 10 minutes while you pay securely with UPI, card or netbanking via Razorpay.' },
-  { icon: Video, title: 'Meet in person or online', body: 'Visit their practice, or join a private video room from your browser — no app needed. Video goes directly between you and your therapist, encrypted, and is never recorded.' },
+  { icon: Video, title: 'Meet offline or online', body: 'Whichever suits you. Visit their practice, or join a private video room from your browser — no app needed. Video goes directly between you and your therapist, encrypted, and is never recorded.' },
   { icon: NotebookPen, title: 'Keep the thread', body: 'Write private notes only you can see, breathe with the built-in guide, and rebook the same therapist in a couple of taps.' }
 ];
 
@@ -333,7 +333,7 @@ function Featured() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <Reveal>
-            <Eyebrow>Verified specialists</Eyebrow>
+            <Eyebrow>Sample profiles</Eyebrow>
           </Reveal>
           <SplitText as="h2" text="People who've done the training — and the inner work." className="mt-4 text-4xl sm:text-5xl font-medium tracking-[-0.04em] max-w-2xl" />
         </div>
@@ -366,7 +366,7 @@ function Transparency() {
             <div className="mt-8 space-y-4">
               <Bar label="You pay" amount={inr(fee)} pct={100} tone="ink" />
               <Bar label="Your therapist receives" amount={inr(fee - platform)} pct={100 - pct} tone="amber" />
-              <Bar label="Aetheria (payments, video, support)" amount={inr(platform)} pct={pct} tone="sage" />
+              <Bar label="Orbmind (payments, video, support)" amount={inr(platform)} pct={pct} tone="sage" />
             </div>
             <p className="mt-6 text-xs text-ink-soft">The platform share comes out of the therapist's fee — it is never added on top of what you pay.</p>
           </div>
@@ -380,7 +380,7 @@ function Transparency() {
             <ul className="mt-8 space-y-5">
               {[
                 [Lock, 'Encrypted peer-to-peer video', 'Audio and video travel directly between browsers using WebRTC (DTLS-SRTP). Our servers only help the two of you find each other.'],
-                [Eye, 'Nothing recorded', 'We do not record, transcribe or analyse sessions. Ever.'],
+                [Eye, 'We keep the topic, not the talk', 'Sessions are never recorded or transcribed. When we launch, we’ll log only the topic, such as anxiety or sleep. With your consent, topics will later help train our own AI model for therapy.'],
                 [NotebookPen, 'Notes only you can read', 'Your in-session notes are private to you — your therapist keeps their own, separately.'],
                 [MessageCircleHeart, 'You stay in control', 'Request a copy or deletion of your data at any time, in line with India’s DPDP Act.']
               ].map(([I, h, b]: any) => (
@@ -450,12 +450,62 @@ function TryBreathing() {
   );
 }
 
+const PLAN = [
+  { when: 'Today', what: 'An idea and this prototype. Nothing has launched yet.' },
+  { when: 'After funding', what: 'We improve the app and test it with clients and therapists.' },
+  { when: 'Launch', what: 'We start in the metros: Delhi, Mumbai, Bengaluru, Hyderabad, Chennai and Kolkata.' },
+  { when: 'Then', what: 'All of India, our own AI model for therapy, and then the rest of the world.' }
+];
+const FOUNDERS = [
+  { name: 'Parth Bhadane', about: 'Co-founder. First-year MBBS, MGM Hospital, Nerul' },
+  { name: 'Rakshit Chaudhary', about: 'Co-founder. First-year BTech CSE, NMIMS Mumbai' }
+];
+
+function Plan() {
+  return (
+    <section id="plan" className="max-w-[1220px] mx-auto px-5 sm:px-10 pb-28 scroll-mt-28">
+      <Reveal>
+        <Eyebrow>Our plan</Eyebrow>
+      </Reveal>
+      <SplitText as="h2" text="Metros first. Then India. Then the world." className="mt-4 text-4xl sm:text-5xl font-medium tracking-[-0.04em] max-w-3xl" />
+      <ol className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        {PLAN.map((s, i) => (
+          <li key={s.when}>
+            <Reveal delay={i * 0.08}>
+              <div className="border-t-2 border-ink/80 pt-5">
+                <span className={cx('block size-4 rounded-full', i === 0 ? 'bg-amber' : 'bg-ink/15')} />
+                <h3 className="mt-4 text-xl font-semibold">{s.when}</h3>
+                <p className="mt-2 text-sm text-ink-soft leading-relaxed">{s.what}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+      <Reveal delay={0.1}>
+        <div className="mt-14 grid gap-6 sm:grid-cols-2">
+          {FOUNDERS.map((f) => (
+            <div key={f.name} className="flex items-center gap-4">
+              <span className="size-14 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#FFC488,#E66B1F_55%,#7A2A04)]" aria-hidden="true" />
+              <div>
+                <div className="text-lg font-semibold">{f.name}</div>
+                <div className="text-sm text-ink-soft">{f.about}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 const FAQS = [
-  ['How are therapists verified?', 'Every therapist submits their qualification and registration details (for example RCI registration for clinical psychologists). Our team checks them before the profile is published, and re-checks whenever those details change.'],
+  ['Is Orbmind live yet?', 'Not yet. This is a prototype that shows how it will work. The therapists are fictional and no money moves. We’ll improve it, test it and launch it after we raise funding.'],
+  ['How will therapists be verified?', 'Every therapist will submit their qualification and registration details (for example RCI registration for clinical psychologists). We’ll check them before the profile is published, and re-check whenever those details change.'],
   ['Can I see someone near me in person?', 'Yes. Type your area, city or 6-digit PIN code (or tap “Near me”) on the therapists page to see who practises nearby, how far away they are, and whether they offer in-person sessions. You choose in person or video when you book.'],
   ['How much does a session cost?', 'Each therapist sets their own fee, shown on their profile. That is the exact amount you pay — we never add a booking fee on top.'],
   ['What if I need to cancel?', 'Cancel from your dashboard up to 24 hours before your session for an automatic full refund to your original payment method. If your therapist cancels, you are always refunded in full.'],
   ['Is it really private?', 'Video and audio are encrypted and flow directly between you and your therapist. Sessions are never recorded. Your notes are visible only to you.'],
+  ['What will you keep about my session?', 'Only its topic, such as anxiety, sleep or grief. We’ll ask for your consent before using topics to help train our AI model for therapy. You can say no and still book.'],
   ['Do I need to install anything?', 'No. Sessions run in a modern browser (Chrome, Edge, Safari, Firefox) on desktop or mobile. You will be asked for camera and microphone permission when you join.'],
   ['Is this suitable for emergencies?', 'No. If you are in crisis or at risk of harm, call Tele-MANAS on 14416 (free, 24×7) or 112 for emergencies, or go to your nearest hospital.']
 ];
@@ -534,6 +584,7 @@ export default function Landing() {
       <Featured />
       <Transparency />
       <TryBreathing />
+      <Plan />
       <Faq />
       <FinalCta />
     </>

@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-/** Human-friendly booking reference, e.g. AE-7KQ2MX. */
+/** Human-friendly booking reference, e.g. OM-7KQ2MX. */
 export function bookingReference() {
   const bytes = crypto.randomBytes(6);
   let s = '';
   for (const b of bytes) s += ALPHABET[b % ALPHABET.length];
-  return `AE-${s}`;
+  return `OM-${s}`;
 }
 
 export function slugify(input: string) {

@@ -1,5 +1,5 @@
 {
-  "name": "aetheria",
+  "name": "orbmind",
   "private": true,
   "workspaces": ["server", "web"],
   "scripts": {
